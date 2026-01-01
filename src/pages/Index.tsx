@@ -8,6 +8,14 @@ import AnalyticsCard from '@/components/AnalyticsCard';
 import HabitBarsChart from '@/components/HabitBarsChart';
 import StreakCard from '@/components/StreakCard';
 import QuoteCard from '@/components/QuoteCard';
+import LevelCard from '@/components/LevelCard';
+import CommunityCard from '@/components/CommunityCard';
+import WrappedCard from '@/components/WrappedCard';
+import MobileAppCard from '@/components/MobileAppCard';
+import EventsCard from '@/components/EventsCard';
+import WeekSummaryCard from '@/components/WeekSummaryCard';
+import IntegrationsCard from '@/components/IntegrationsCard';
+import WeatherMoodCard from '@/components/WeatherMoodCard';
 import { subDays } from 'date-fns';
 
 const Index = () => {
@@ -47,77 +55,99 @@ const Index = () => {
     return days;
   }, [completedDays]);
 
+  // Week summary data
+  const weekSummary = {
+    completed: 38,
+    missed: 6,
+    pending: 5,
+    avgScore: 78,
+    bestDay: 'Tuesday',
+    totalHabits: 49,
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-6xl mx-auto px-4 py-6">
+      <div className="max-w-7xl mx-auto px-4 py-6">
         {/* Mobile Layout */}
-        <div className="lg:hidden space-y-4">
+        <div className="xl:hidden space-y-4">
           <GreetingCard />
+          <LevelCard level={3} xp={720} maxXp={1000} />
           <TodayTodos habits={habits} onToggle={handleToggle} />
           <AnalyticsCard score={score} streak={bestStreak} />
+          <WeekSummaryCard {...weekSummary} />
           <CalendarCard completedDays={completedDays} partialDays={partialDays} />
           <HabitBarsChart habits={habits} />
+          <WeatherMoodCard />
           <StreakCard habits={habits} />
+          <CommunityCard />
+          <EventsCard />
+          <div className="grid grid-cols-2 gap-4">
+            <WrappedCard />
+            <IntegrationsCard />
+          </div>
+          <MobileAppCard />
           <QuoteCard />
         </div>
 
         {/* Desktop Bento Grid */}
-        <div className="hidden lg:grid grid-cols-12 gap-4">
+        <div className="hidden xl:grid grid-cols-12 gap-4 auto-rows-min">
           {/* Row 1 */}
-          <motion.div 
-            className="col-span-3"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
+          <div className="col-span-3 space-y-4">
             <GreetingCard />
-          </motion.div>
+            <LevelCard level={3} xp={720} maxXp={1000} />
+          </div>
           
-          <motion.div 
-            className="col-span-5"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-          >
-            <TodayTodos habits={habits} onToggle={handleToggle} />
-          </motion.div>
-          
-          <motion.div 
-            className="col-span-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
+          <div className="col-span-3">
             <CalendarCard completedDays={completedDays} partialDays={partialDays} />
-          </motion.div>
+          </div>
+          
+          <div className="col-span-4">
+            <TodayTodos habits={habits} onToggle={handleToggle} />
+          </div>
+          
+          <div className="col-span-2 space-y-4">
+            <WeatherMoodCard />
+            <IntegrationsCard />
+          </div>
 
           {/* Row 2 */}
-          <motion.div 
-            className="col-span-3"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 }}
-          >
-            <AnalyticsCard score={score} streak={bestStreak} />
-          </motion.div>
+          <div className="col-span-3">
+            <CommunityCard />
+          </div>
 
-          <motion.div 
-            className="col-span-5"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            <HabitBarsChart habits={habits} />
-          </motion.div>
+          <div className="col-span-3">
+            <WeekSummaryCard {...weekSummary} />
+          </div>
           
-          <motion.div 
-            className="col-span-4 space-y-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35 }}
-          >
+          <div className="col-span-4">
+            <HabitBarsChart habits={habits} />
+          </div>
+          
+          <div className="col-span-2">
+            <WrappedCard />
+          </div>
+
+          {/* Row 3 */}
+          <div className="col-span-3">
+            <AnalyticsCard score={score} streak={bestStreak} />
+          </div>
+
+          <div className="col-span-3">
+            <EventsCard />
+          </div>
+          
+          <div className="col-span-4">
             <StreakCard habits={habits} />
+          </div>
+          
+          <div className="col-span-2">
+            <MobileAppCard />
+          </div>
+
+          {/* Row 4 */}
+          <div className="col-span-12">
             <QuoteCard />
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>

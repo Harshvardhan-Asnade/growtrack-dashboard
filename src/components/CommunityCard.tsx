@@ -17,7 +17,7 @@ const communityHabits: CommunityHabit[] = [
 
 const CommunityCard = () => {
   return (
-    <motion.div 
+    <motion.div
       className="bento-card"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}

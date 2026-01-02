@@ -1,35 +1,44 @@
 import { motion } from 'framer-motion';
 import { TrendingUp, TrendingDown, Calendar, Target, Flame, Award } from 'lucide-react';
 
-const MonthlyProgressCard = () => {
-  const monthlyStats = {
-    completionRate: 78,
-    lastMonthRate: 72,
-    totalCompleted: 156,
-    totalHabits: 200,
-    bestDay: 'Tuesday',
-    worstDay: 'Saturday',
-    perfectDays: 8,
-    currentStreak: 12,
-    longestStreak: 18,
+interface MonthlyProgressCardProps {
+  stats?: {
+    completionRate: number;
+    lastMonthRate: number;
+    totalCompleted: number;
+    totalHabits: number;
+    bestDay: string;
+    worstDay: string;
+    perfectDays: number;
+    currentStreak: number;
+    longestStreak: number;
+  };
+  breakdown?: { name: string; completed: number; total: number; color: string }[];
+  weeklyTrend?: number[];
+}
+
+const MonthlyProgressCard = ({ stats, breakdown, weeklyTrend }: MonthlyProgressCardProps) => {
+  const monthlyStats = stats || {
+    completionRate: 0,
+    lastMonthRate: 0,
+    totalCompleted: 0,
+    totalHabits: 0,
+    bestDay: '-',
+    worstDay: '-',
+    perfectDays: 0,
+    currentStreak: 0,
+    longestStreak: 0,
   };
 
-  const habitBreakdown = [
-    { name: 'Morning Run', completed: 22, total: 31, color: 'bg-success' },
-    { name: 'Gym', completed: 18, total: 31, color: 'bg-primary' },
-    { name: 'DSA Study', completed: 25, total: 31, color: 'bg-warning' },
-    { name: 'LeetCode', completed: 20, total: 31, color: 'bg-accent' },
-    { name: 'LinkedIn', completed: 15, total: 31, color: 'bg-secondary' },
-  ];
-
-  const weeklyTrend = [65, 72, 78, 85, 80, 75, 82];
-  const maxTrend = Math.max(...weeklyTrend);
+  const habitBreakdown = breakdown || [];
+  const trendData = weeklyTrend || [0, 0, 0, 0, 0, 0, 0];
+  const maxTrend = Math.max(...trendData, 100); // ensure scale
 
   const improvement = monthlyStats.completionRate - monthlyStats.lastMonthRate;
   const isImproved = improvement >= 0;
 
   return (
-    <motion.div 
+    <motion.div
       className="bento-card"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -59,7 +68,7 @@ const MonthlyProgressCard = () => {
             </div>
           </div>
         </div>
-        
+
         <div className="bg-secondary/50 rounded-xl p-3">
           <div className="flex items-center gap-1 mb-1">
             <Award className="w-4 h-4 text-warning" />
@@ -76,7 +85,7 @@ const MonthlyProgressCard = () => {
       <div className="mb-4">
         <p className="text-xs text-muted-foreground mb-2">Weekly Trend</p>
         <div className="flex items-end gap-1 h-12">
-          {weeklyTrend.map((value, i) => (
+          {trendData.map((value, i) => (
             <motion.div
               key={i}
               className="flex-1 bg-primary/20 rounded-t-sm relative overflow-hidden"
@@ -84,7 +93,7 @@ const MonthlyProgressCard = () => {
               animate={{ height: `${(value / maxTrend) * 100}%` }}
               transition={{ delay: i * 0.05, duration: 0.3 }}
             >
-              <div 
+              <div
                 className="absolute bottom-0 left-0 right-0 bg-primary rounded-t-sm"
                 style={{ height: `${(value / maxTrend) * 100}%` }}
               />

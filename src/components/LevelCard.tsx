@@ -2,24 +2,33 @@ import { motion } from 'framer-motion';
 import { Zap, Trophy, Target } from 'lucide-react';
 
 interface LevelCardProps {
-  level: number;
-  xp: number;
-  maxXp: number;
+  stats?: {
+    level: number;
+    xp: number;
+    maxXp: number;
+  };
+  level?: number;
+  xp?: number;
+  maxXp?: number;
 }
 
-const LevelCard = ({ level, xp, maxXp }: LevelCardProps) => {
-  const progress = (xp / maxXp) * 100;
+const LevelCard = ({ stats, level = 1, xp = 0, maxXp = 1000 }: LevelCardProps) => {
+  const currentLevel = stats?.level || level;
+  const currentXp = stats?.xp || xp;
+  const currentMaxXp = stats?.maxXp || maxXp;
+
+  const progress = (currentXp / currentMaxXp) * 100;
 
   const levelTitles: Record<number, string> = {
     1: 'Beginner',
-    2: 'Apprentice', 
+    2: 'Apprentice',
     3: 'Consistent',
     4: 'Dedicated',
     5: 'Master',
   };
 
   return (
-    <motion.div 
+    <motion.div
       className="bento-card bg-gradient-to-br from-primary/5 via-card to-warning/5 relative overflow-hidden"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -27,7 +36,7 @@ const LevelCard = ({ level, xp, maxXp }: LevelCardProps) => {
     >
       {/* Background decoration */}
       <div className="absolute top-0 right-0 w-20 h-20 bg-primary/10 rounded-full blur-2xl" />
-      
+
       <div className="relative">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
@@ -36,20 +45,20 @@ const LevelCard = ({ level, xp, maxXp }: LevelCardProps) => {
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Discipline Level</p>
-              <p className="text-lg font-bold text-foreground">Level {level}</p>
+              <p className="text-lg font-bold text-foreground">Level {currentLevel}</p>
             </div>
           </div>
           <div className="text-right">
             <p className="text-xs text-muted-foreground">Rank</p>
-            <p className="text-sm font-semibold text-primary">{levelTitles[level]}</p>
+            <p className="text-sm font-semibold text-primary">{levelTitles[currentLevel] || 'Hero'}</p>
           </div>
         </div>
 
         {/* XP Progress */}
         <div className="space-y-1.5">
           <div className="flex justify-between text-xs">
-            <span className="text-muted-foreground">Progress to Level {level + 1}</span>
-            <span className="font-medium text-foreground">{xp}/{maxXp} XP</span>
+            <span className="text-muted-foreground">Progress to Level {currentLevel + 1}</span>
+            <span className="font-medium text-foreground">{currentXp}/{currentMaxXp} XP</span>
           </div>
           <div className="h-2 bg-secondary rounded-full overflow-hidden">
             <motion.div

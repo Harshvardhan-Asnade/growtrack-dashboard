@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion';
-import { Check, Clock, MapPin } from 'lucide-react';
+import { Check, Clock, MapPin, Trash2 } from 'lucide-react';
 import { Habit } from '@/lib/habitData';
 
 interface TodayTodosProps {
   habits: Habit[];
   onToggle: (id: string) => void;
+  onDelete?: (id: string) => void;
 }
 
 const habitColors: Record<string, string> = {
@@ -37,24 +38,24 @@ const habitTimes: Record<string, string> = {
   linkedin: '09:00pm',
 };
 
-const TodayTodos = ({ habits, onToggle }: TodayTodosProps) => {
+const TodayTodos = ({ habits, onToggle, onDelete }: TodayTodosProps) => {
   return (
-    <motion.div 
+    <motion.div
       className="bento-card"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.2 }}
     >
-      <div className="section-header">
-        <h3 className="section-title">Today's Habits</h3>
-        <span className="view-details">View Details</span>
+      <div className="flex items-center justify-between mb-2">
+        <h3 className="text-sm font-semibold text-foreground">Today's Habits</h3>
+        <span className="text-[10px] text-muted-foreground hover:text-primary transition-colors cursor-pointer">View Details</span>
       </div>
 
-      <div className="space-y-1 border border-border rounded-xl p-2">
+      <div className="space-y-0.5 border border-border rounded-xl p-1.5">
         {habits.map((habit, index) => (
           <motion.div
             key={habit.id}
-            className="todo-item"
+            className="todo-item group relative"
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.3 + index * 0.05 }}
@@ -67,27 +68,38 @@ const TodayTodos = ({ habits, onToggle }: TodayTodosProps) => {
 
             {/* Content */}
             <div className="flex-1 min-w-0">
-              <p className="font-medium text-sm text-foreground truncate">{habit.name}</p>
-              <div className="flex items-center gap-3 mt-0.5">
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Clock className="w-3 h-3" />
-                  {habitTimes[habit.id]}
-                </span>
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin className="w-3 h-3" />
-                  {habitLocations[habit.id]}
+              <p className="font-medium text-xs text-foreground truncate">{habit.name}</p>
+              <div className="flex items-center gap-2 mt-0.5">
+                <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+                  <Clock className="w-2.5 h-2.5" />
+                  {habitTimes[habit.id] || 'Anytime'}
                 </span>
               </div>
             </div>
 
-            {/* Checkbox */}
-            {habit.status === 'done' ? (
-              <div className="checkbox-done">
-                <Check className="w-3 h-3 text-white" />
-              </div>
-            ) : (
-              <div className="checkbox-pending" />
-            )}
+            {/* Actions */}
+            <div className="flex items-center gap-2">
+              {onDelete && (
+                <button
+                  className="opacity-0 group-hover:opacity-100 p-1.5 text-muted-foreground hover:text-destructive transition-all"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (confirm('Delete this habit?')) onDelete(habit.id);
+                  }}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+
+              {/* Checkbox */}
+              {habit.status === 'done' ? (
+                <div className="checkbox-done">
+                  <Check className="w-3 h-3 text-white" />
+                </div>
+              ) : (
+                <div className="checkbox-pending" />
+              )}
+            </div>
           </motion.div>
         ))}
       </div>

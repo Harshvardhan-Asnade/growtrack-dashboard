@@ -2,21 +2,21 @@ import { motion } from 'framer-motion';
 import { Calendar, TrendingUp, Award } from 'lucide-react';
 import { useMemo } from 'react';
 
-const YearlyHeatmapCard = () => {
-  // Generate mock yearly data
+interface YearlyHeatmapCardProps {
+  data?: { date: Date; score: number }[];
+}
+
+const YearlyHeatmapCard = ({ data = [] }: YearlyHeatmapCardProps) => {
+  // Use passed data or fallback to empty
   const yearData = useMemo(() => {
-    const data: { date: Date; score: number }[] = [];
-    const today = new Date();
-    const startOfYear = new Date(today.getFullYear(), 0, 1);
-    
-    for (let d = new Date(startOfYear); d <= today; d.setDate(d.getDate() + 1)) {
-      data.push({
-        date: new Date(d),
-        score: Math.random() > 0.15 ? Math.floor(Math.random() * 40) + 60 : Math.floor(Math.random() * 50) + 10
-      });
-    }
+    if (data.length > 0) return data;
+
+    // Fallback/Empty state mock default to avoid empty chart if no data yet (optional)
+    // For now let's just use the passed data. If likely empty, we might want to keep the mock or show empty state.
+    // Let's keep the mock generation ONLY if data is empty, to look good for demo?
+    // User said "connect fully", so let's try to infer from passed data.
     return data;
-  }, []);
+  }, [data]);
 
   const getScoreColor = (score: number) => {
     if (score >= 90) return 'bg-emerald-500';
@@ -38,12 +38,12 @@ const YearlyHeatmapCard = () => {
       if (!monthScores[month]) monthScores[month] = [];
       monthScores[month].push(d.score);
     });
-    
+
     const avgByMonth = Object.entries(monthScores).map(([month, scores]) => ({
       month: parseInt(month),
       avg: scores.reduce((a, b) => a + b, 0) / scores.length
     }));
-    
+
     return avgByMonth.sort((a, b) => b.avg - a.avg).slice(0, 2);
   }, [yearData]);
 
@@ -53,7 +53,7 @@ const YearlyHeatmapCard = () => {
   const weeks = useMemo(() => {
     const result: { date: Date; score: number }[][] = [];
     let currentWeek: { date: Date; score: number }[] = [];
-    
+
     yearData.forEach((day, index) => {
       currentWeek.push(day);
       if (day.date.getDay() === 6 || index === yearData.length - 1) {
@@ -61,7 +61,7 @@ const YearlyHeatmapCard = () => {
         currentWeek = [];
       }
     });
-    
+
     return result;
   }, [yearData]);
 

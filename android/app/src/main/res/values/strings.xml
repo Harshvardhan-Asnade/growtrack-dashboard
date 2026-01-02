@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GrowTrack</string>
+    <string name="title_activity_main">GrowTrack</string>
+    <string name="package_name">com.growtrack.app</string>
+    <string name="custom_url_scheme">com.growtrack.app</string>
+</resources>

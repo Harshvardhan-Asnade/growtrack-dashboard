@@ -1,8 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 @layer base {
   :root {
@@ -66,7 +66,7 @@
 
 @layer components {
   .bento-card {
-    @apply bg-card rounded-2xl p-4 shadow-sm border border-border/50;
+    @apply bg-card rounded-2xl p-3 shadow-sm border border-border/50;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
@@ -125,11 +125,11 @@
   }
 
   .todo-item {
-    @apply flex items-center gap-3 p-3 rounded-xl hover:bg-secondary/50 transition-colors cursor-pointer;
+    @apply flex items-center gap-2 p-2 rounded-xl hover:bg-secondary/50 transition-colors cursor-pointer;
   }
 
   .todo-icon {
-    @apply w-10 h-10 rounded-xl flex items-center justify-center text-lg;
+    @apply w-8 h-8 rounded-lg flex items-center justify-center text-base;
   }
 
   .checkbox-done {

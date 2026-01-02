@@ -17,6 +17,8 @@ import WeekSummaryCard from '@/components/WeekSummaryCard';
 import IntegrationsCard from '@/components/IntegrationsCard';
 import WeatherMoodCard from '@/components/WeatherMoodCard';
 import MonthlyProgressCard from '@/components/MonthlyProgressCard';
+import YearlyHeatmapCard from '@/components/YearlyHeatmapCard';
+import AchievementsCard from '@/components/AchievementsCard';
 import { subDays } from 'date-fns';
 
 const Index = () => {
@@ -78,6 +80,8 @@ const Index = () => {
           <WeekSummaryCard {...weekSummary} />
           <CalendarCard completedDays={completedDays} partialDays={partialDays} />
           <MonthlyProgressCard />
+          <YearlyHeatmapCard />
+          <AchievementsCard />
           <HabitBarsChart habits={habits} />
           <WeatherMoodCard />
           <StreakCard habits={habits} />
@@ -139,7 +143,7 @@ const Index = () => {
           </div>
           
           <div className="col-span-4">
-            <StreakCard habits={habits} />
+            <AchievementsCard />
           </div>
           
           <div className="col-span-2">
@@ -148,14 +152,27 @@ const Index = () => {
 
           {/* Row 4 */}
           <div className="col-span-6">
-            <EventsCard />
+            <YearlyHeatmapCard />
           </div>
           
           <div className="col-span-6">
             <HabitBarsChart habits={habits} />
           </div>
 
-          {/* Row 4 */}
+          {/* Row 5 */}
+          <div className="col-span-6">
+            <EventsCard />
+          </div>
+          
+          <div className="col-span-4">
+            <StreakCard habits={habits} />
+          </div>
+
+          <div className="col-span-2 space-y-4">
+            <WrappedCard />
+          </div>
+
+          {/* Row 6 */}
           <div className="col-span-12">
             <QuoteCard />
           </div>

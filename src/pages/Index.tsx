@@ -16,6 +16,7 @@ import EventsCard from '@/components/EventsCard';
 import WeekSummaryCard from '@/components/WeekSummaryCard';
 import IntegrationsCard from '@/components/IntegrationsCard';
 import WeatherMoodCard from '@/components/WeatherMoodCard';
+import MonthlyProgressCard from '@/components/MonthlyProgressCard';
 import { subDays } from 'date-fns';
 
 const Index = () => {
@@ -76,6 +77,7 @@ const Index = () => {
           <AnalyticsCard score={score} streak={bestStreak} />
           <WeekSummaryCard {...weekSummary} />
           <CalendarCard completedDays={completedDays} partialDays={partialDays} />
+          <MonthlyProgressCard />
           <HabitBarsChart habits={habits} />
           <WeatherMoodCard />
           <StreakCard habits={habits} />
@@ -120,7 +122,7 @@ const Index = () => {
           </div>
           
           <div className="col-span-4">
-            <HabitBarsChart habits={habits} />
+            <StreakCard habits={habits} />
           </div>
           
           <div className="col-span-2">
@@ -133,7 +135,7 @@ const Index = () => {
           </div>
 
           <div className="col-span-3">
-            <EventsCard />
+            <MonthlyProgressCard />
           </div>
           
           <div className="col-span-4">
@@ -142,6 +144,15 @@ const Index = () => {
           
           <div className="col-span-2">
             <MobileAppCard />
+          </div>
+
+          {/* Row 4 */}
+          <div className="col-span-6">
+            <EventsCard />
+          </div>
+          
+          <div className="col-span-6">
+            <HabitBarsChart habits={habits} />
           </div>
 
           {/* Row 4 */}

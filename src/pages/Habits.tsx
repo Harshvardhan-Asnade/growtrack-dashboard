@@ -1,9 +1,10 @@
 
 import { useState, useMemo } from 'react';
 import { useHabits } from '@/hooks/useHabits';
-import { HabitLog } from '@/types';
+import { AppHabit, HabitStatus, HabitLog } from '@/types';
 import TodayTodos from '@/components/TodayTodos';
 import CreateHabitModal from '@/components/CreateHabitModal';
+import HabitCompletionModal from '@/components/HabitCompletionModal';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import CalendarCard from '@/components/CalendarCard';
@@ -12,6 +13,8 @@ import { format } from 'date-fns';
 const Habits = () => {
     const { habits, logs, toggleHabit, deleteHabit, isLoading } = useHabits();
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isCompletionModalOpen, setIsCompletionModalOpen] = useState(false);
+    const [selectedHabitForCompletion, setSelectedHabitForCompletion] = useState<AppHabit | null>(null);
 
     // Calculate daily scores for calendar visualization
     const dailyScores = useMemo(() => {
@@ -66,7 +69,14 @@ const Habits = () => {
                     habits={habits}
                     onToggle={(id) => {
                         const habit = habits.find(h => h.id === id);
-                        if (habit) toggleHabit(id, habit.status);
+                        if (!habit) return;
+
+                        if (habit.questions_enabled && habit.status !== 'done') {
+                            setSelectedHabitForCompletion(habit);
+                            setIsCompletionModalOpen(true);
+                        } else {
+                            toggleHabit(id, habit.status);
+                        }
                     }}
                     onDelete={deleteHabit}
                 />
@@ -84,6 +94,12 @@ const Habits = () => {
 
             </div>
             <CreateHabitModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} />
+            <HabitCompletionModal
+                isOpen={isCompletionModalOpen}
+                onClose={() => setIsCompletionModalOpen(false)}
+                habit={selectedHabitForCompletion}
+                onComplete={(id, answers) => toggleHabit(id, 'pending', answers)}
+            />
         </div>
     );
 };

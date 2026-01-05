@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, X, Loader2 } from 'lucide-react';
+import { Plus, X, Loader2, Settings2, Trash2 } from 'lucide-react';
 import { useHabits } from '@/hooks/useHabits';
+import { Question } from '@/types';
+import { Button } from './ui/button';
+import { Switch } from './ui/switch';
+import { Label } from './ui/label';
 
 interface CreateHabitModalProps {
     isOpen: boolean;
@@ -11,6 +15,8 @@ interface CreateHabitModalProps {
 const CreateHabitModal = ({ isOpen, onClose }: CreateHabitModalProps) => {
     const [name, setName] = useState('');
     const [icon, setIcon] = useState('🎯');
+    const [questionsEnabled, setQuestionsEnabled] = useState(false);
+    const [questions, setQuestions] = useState<Question[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const { createHabit } = useHabits();
 
@@ -20,15 +26,29 @@ const CreateHabitModal = ({ isOpen, onClose }: CreateHabitModalProps) => {
 
         setIsSubmitting(true);
         try {
-            await createHabit(name, icon);
+            await createHabit(name, icon, questionsEnabled, questions);
             setName('');
             setIcon('🎯');
+            setQuestionsEnabled(false);
+            setQuestions([]);
             onClose();
         } catch (error) {
             console.error(error);
         } finally {
             setIsSubmitting(false);
         }
+    };
+
+    const addQuestion = () => {
+        setQuestions([...questions, { id: crypto.randomUUID(), label: '', type: 'text' }]);
+    };
+
+    const updateQuestion = (id: string, field: keyof Question, value: string) => {
+        setQuestions(questions.map(q => q.id === id ? { ...q, [field]: value } : q));
+    };
+
+    const removeQuestion = (id: string) => {
+        setQuestions(questions.filter(q => q.id !== id));
     };
 
     return (
@@ -78,8 +98,8 @@ const CreateHabitModal = ({ isOpen, onClose }: CreateHabitModalProps) => {
                                             type="button"
                                             onClick={() => setIcon(emoji)}
                                             className={`h-10 rounded-lg flex items-center justify-center text-xl transition-all ${icon === emoji
-                                                    ? 'bg-primary/20 border-2 border-primary'
-                                                    : 'bg-secondary/30 hover:bg-secondary border border-transparent'
+                                                ? 'bg-primary/20 border-2 border-primary'
+                                                : 'bg-secondary/30 hover:bg-secondary border border-transparent'
                                                 }`}
                                         >
                                             {emoji}
@@ -97,6 +117,59 @@ const CreateHabitModal = ({ isOpen, onClose }: CreateHabitModalProps) => {
                                     <span className="text-xs text-muted-foreground">Or type your own</span>
                                 </div>
                             </div>
+
+                            <div className="flex items-center justify-between py-2">
+                                <Label htmlFor="questions-mode" className="flex flex-col gap-1">
+                                    <span className="font-medium">Enable Metrics / Questions</span>
+                                    <span className="text-xs text-muted-foreground">Ask questions when completing this habit</span>
+                                </Label>
+                                <Switch
+                                    id="questions-mode"
+                                    checked={questionsEnabled}
+                                    onCheckedChange={setQuestionsEnabled}
+                                />
+                            </div>
+
+                            {questionsEnabled && (
+                                <div className="space-y-3 bg-secondary/20 p-3 rounded-xl">
+                                    {questions.map((q, idx) => (
+                                        <div key={q.id} className="flex gap-2 items-start">
+                                            <div className="flex-1 space-y-2">
+                                                <input
+                                                    placeholder="Question (e.g. Pages read?)"
+                                                    value={q.label}
+                                                    onChange={(e) => updateQuestion(q.id, 'label', e.target.value)}
+                                                    className="w-full bg-background border border-border rounded-lg px-3 py-1.5 text-sm"
+                                                />
+                                                <select
+                                                    value={q.type}
+                                                    onChange={(e) => updateQuestion(q.id, 'type', e.target.value as 'text' | 'number')}
+                                                    className="w-full bg-background border border-border rounded-lg px-3 py-1.5 text-sm"
+                                                >
+                                                    <option value="text">Text Answer</option>
+                                                    <option value="number">Number Metric</option>
+                                                </select>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => removeQuestion(q.id)}
+                                                className="p-2 text-destructive hover:bg-destructive/10 rounded-lg"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    ))}
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={addQuestion}
+                                        className="w-full gap-2"
+                                    >
+                                        <Plus className="w-3 h-3" /> Add Question
+                                    </Button>
+                                </div>
+                            )}
 
                             <div className="pt-2">
                                 <button

@@ -20,10 +20,13 @@ import { startOfWeek, endOfWeek, eachDayOfInterval, format, startOfMonth } from 
 
 
 import CreateHabitModal from '@/components/CreateHabitModal';
+import HabitCompletionModal from '@/components/HabitCompletionModal';
 
 const Index = () => {
   const { habits, logs, toggleHabit, seedHabits, isLoading, hasHabits, deleteHabit } = useHabits();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isCompletionModalOpen, setIsCompletionModalOpen] = useState(false);
+  const [selectedHabitForCompletion, setSelectedHabitForCompletion] = useState<AppHabit | null>(null);
 
   const score = calculateScore(habits);
   const bestStreak = habits.length > 0 ? Math.max(...habits.map(h => h.bestStreak)) : 0;
@@ -31,9 +34,19 @@ const Index = () => {
 
 
   const handleToggle = (id: string, currentStatus: HabitStatus) => {
-    // Optimistically toggle or wait for mutation
-    // Here we pass the current status to the mutation to decide the next status
-    toggleHabit(id, currentStatus);
+    const habit = habits.find(h => h.id === id);
+    if (!habit) return;
+
+    if (habit.questions_enabled && currentStatus !== 'done') {
+      setSelectedHabitForCompletion(habit);
+      setIsCompletionModalOpen(true);
+    } else {
+      toggleHabit(id, currentStatus);
+    }
+  };
+
+  const handleCompletionSubmit = (id: string, answers: Record<string, string | number>) => {
+    toggleHabit(id, 'pending', answers); // toggleHabit will flip 'pending' to 'done'
   };
 
   // --- Analytics Calculations ---
@@ -185,6 +198,12 @@ const Index = () => {
         </div>
       </div>
       <CreateHabitModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} />
+      <HabitCompletionModal
+        isOpen={isCompletionModalOpen}
+        onClose={() => setIsCompletionModalOpen(false)}
+        habit={selectedHabitForCompletion}
+        onComplete={handleCompletionSubmit}
+      />
     </div>
   );
 };

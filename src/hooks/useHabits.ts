@@ -1,7 +1,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { AppHabit, HabitLog, HabitStatus } from "@/types";
+import { AppHabit, HabitLog, HabitStatus, Question } from "@/types";
 import { todayHabits } from "@/lib/habitData";
 import { useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -36,9 +36,9 @@ export const useHabits = () => {
             if (logsError) throw logsError;
 
             // 3. Transform to application Habit type
-            // This logic replicates the "streak" calculation on the client side for now
-            const transformedHabits: AppHabit[] = habitsData.map((h: { id: string; name: string; icon: string }) => {
+            const transformedHabits: AppHabit[] = habitsData.map((h: any) => {
                 const habitLogs = logsData?.filter((l: HabitLog) => l.habit_id === h.id) || [];
+
 
                 // Find today's log
                 const today = new Date().toISOString().split("T")[0];
@@ -96,8 +96,10 @@ export const useHabits = () => {
                     icon: h.icon,
                     status: (todayLog?.status as HabitStatus) || 'pending',
                     streak: currentStreak,
-                    bestStreak: currentStreak, // TODO: track best streak in DB or calculate complexly
-                    metrics: undefined // TODO: Add metrics column to DB if needed
+                    bestStreak: currentStreak,
+                    questions_enabled: h.questions_enabled,
+                    questions: h.questions,
+                    metrics: undefined
                 };
             });
 
@@ -108,7 +110,7 @@ export const useHabits = () => {
 
     // Toggle Habit Mutation
     const toggleHabitMutation = useMutation({
-        mutationFn: async ({ id, currentStatus }: { id: string; currentStatus: HabitStatus }) => {
+        mutationFn: async ({ id, currentStatus, answers }: { id: string; currentStatus: HabitStatus; answers?: Record<string, string | number> }) => {
             if (!user) throw new Error("No user");
 
             const nextStatus = currentStatus === 'done' ? 'pending' : 'done';
@@ -122,7 +124,8 @@ export const useHabits = () => {
                         user_id: user.id,
                         habit_id: id,
                         date: today,
-                        status: nextStatus
+                        status: nextStatus,
+                        answers: answers || {}
                     },
                     { onConflict: "user_id,habit_id,date" }
                 );
@@ -175,12 +178,18 @@ export const useHabits = () => {
 
     // Create Habit Mutation
     const createHabitMutation = useMutation({
-        mutationFn: async ({ name, icon }: { name: string; icon: string }) => {
+        mutationFn: async ({ name, icon, questionsEnabled, questions }: { name: string; icon: string; questionsEnabled?: boolean; questions?: Question[] }) => {
             if (!user) throw new Error("No user");
 
             const { error } = await supabase
                 .from("habits")
-                .insert([{ user_id: user.id, name, icon }]);
+                .insert([{
+                    user_id: user.id,
+                    name,
+                    icon,
+                    questions_enabled: questionsEnabled,
+                    questions: questions
+                }]);
 
             if (error) throw error;
         },
@@ -241,9 +250,9 @@ export const useHabits = () => {
         logs: logs || [],
         isLoading,
         error,
-        toggleHabit: (id: string, currentStatus: HabitStatus) => toggleHabitMutation.mutate({ id, currentStatus }),
+        toggleHabit: (id: string, currentStatus: HabitStatus, answers?: Record<string, string | number>) => toggleHabitMutation.mutate({ id, currentStatus, answers }),
         seedHabits: () => seedHabitsMutation.mutate(),
-        createHabit: (name: string, icon: string) => createHabitMutation.mutate({ name, icon }),
+        createHabit: (name: string, icon: string, questionsEnabled?: boolean, questions?: Question[]) => createHabitMutation.mutate({ name, icon, questionsEnabled, questions }),
         deleteHabit: (id: string) => deleteHabitMutation.mutate(id),
         hasHabits: habits && habits.length > 0
     };

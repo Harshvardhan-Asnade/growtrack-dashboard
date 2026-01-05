@@ -6,6 +6,12 @@ export interface Profile {
     updated_at: string | null;
 }
 
+export interface Question {
+    id: string;
+    label: string;
+    type: 'text' | 'number';
+}
+
 export interface HabitLog {
     id: string;
     created_at: string;
@@ -13,6 +19,7 @@ export interface HabitLog {
     user_id: string;
     date: string;
     status: 'done' | 'missed' | 'pending';
+    answers?: Record<string, string | number>;
 }
 
 export interface Habit {
@@ -21,6 +28,8 @@ export interface Habit {
     name: string;
     icon: string;
     created_at: string;
+    questions_enabled: boolean;
+    questions: Question[];
 }
 
 export type HabitStatus = 'done' | 'pending' | 'missed';
@@ -33,4 +42,6 @@ export interface AppHabit {
     streak: number;
     bestStreak?: number;
     metrics?: { label: string; value: string };
+    questions_enabled?: boolean;
+    questions?: Question[];
 }

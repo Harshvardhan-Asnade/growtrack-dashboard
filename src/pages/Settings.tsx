@@ -1,99 +1,63 @@
-
-import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { toast } from "sonner";
+import { LogOut, Mail, User } from "lucide-react";
 
 export default function Settings() {
     const { user, profile, signOut } = useAuth();
-    const [fullName, setFullName] = useState("");
-    const [avatarUrl, setAvatarUrl] = useState("");
-    const [loading, setLoading] = useState(false);
 
-    useEffect(() => {
-        if (profile) {
-            setFullName(profile.full_name || "");
-            setAvatarUrl(profile.avatar_url || "");
-        }
-    }, [profile]);
-
-    const handleUpdateProfile = async () => {
-        if (!user) return;
-        setLoading(true);
-        try {
-            const { error } = await supabase
-                .from("profiles")
-                .upsert({
-                    id: user.id,
-                    full_name: fullName,
-                    avatar_url: avatarUrl,
-                    updated_at: new Date().toISOString(),
-                });
-
-            if (error) throw error;
-            toast.success("Profile updated successfully");
-        } catch (error: unknown) {
-            const err = error as Error;
-            toast.error(err.message);
-        } finally {
-            setLoading(false);
-        }
-    };
+    // Prioritize profile data (synced from DB), fallback to metadata
+    const name = profile?.full_name || user?.user_metadata?.full_name || "User";
+    const avatar = profile?.avatar_url || user?.user_metadata?.avatar_url || "";
+    const email = user?.email || "";
 
     return (
-        <div className="container py-6 space-y-6 max-w-2xl">
-            <h1 className="text-3xl font-bold">Settings</h1>
+        <div className="container py-6 max-w-lg mx-auto">
+            <h1 className="text-3xl font-bold mb-6">Account</h1>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Profile</CardTitle>
-                    <CardDescription>Manage your public profile information.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="flex items-center gap-4">
-                        <Avatar className="h-20 w-20">
-                            <AvatarImage src={avatarUrl} />
-                            <AvatarFallback>{fullName?.charAt(0) || user?.email?.charAt(0)}</AvatarFallback>
+            <Card className="overflow-hidden">
+                <div className="h-32 bg-gradient-to-r from-blue-500 to-purple-600"></div>
+
+                <CardHeader className="relative pt-0 pb-8">
+                    <div className="absolute -top-16 left-6">
+                        <Avatar className="h-32 w-32 border-4 border-background shadow-xl">
+                            <AvatarImage src={avatar} />
+                            <AvatarFallback className="text-4xl">{name.charAt(0)}</AvatarFallback>
                         </Avatar>
-                        <div className="space-y-1">
-                            <Label>Avatar URL</Label>
-                            <Input
-                                value={avatarUrl}
-                                onChange={e => setAvatarUrl(e.target.value)}
-                                placeholder="https://example.com/avatar.jpg"
-                                className="max-w-md"
-                            />
-                            <p className="text-xs text-muted-foreground">Paste a link to your image.</p>
+                    </div>
+                </CardHeader>
+
+                <CardContent className="space-y-6 pt-6">
+                    <div>
+                        <h2 className="text-2xl font-bold">{name}</h2>
+                        <p className="text-muted-foreground flex items-center gap-2 mt-1">
+                            <Mail className="w-4 h-4" /> {email}
+                        </p>
+                    </div>
+
+                    <div className="border-t pt-6">
+                        <div className="flex items-center justify-between p-4 bg-secondary/20 rounded-xl">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-primary/10 rounded-lg">
+                                    <User className="w-5 h-5 text-primary" />
+                                </div>
+                                <div>
+                                    <p className="font-medium text-sm">Account Type</p>
+                                    <p className="text-xs text-muted-foreground">Google (Supabase)</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="space-y-2">
-                        <Label>Full Name</Label>
-                        <Input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Your Name" />
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label>Email</Label>
-                        <Input value={user?.email} disabled className="bg-muted" />
-                    </div>
-
-                    <Button onClick={handleUpdateProfile} disabled={loading}>
-                        {loading ? "Saving..." : "Save Changes"}
+                    <Button
+                        variant="destructive"
+                        className="w-full gap-2"
+                        onClick={() => signOut()}
+                    >
+                        <LogOut className="w-4 h-4" />
+                        Sign Out
                     </Button>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle className="text-destructive">Danger Zone</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <Button variant="destructive" onClick={signOut}>Sign Out</Button>
                 </CardContent>
             </Card>
         </div>

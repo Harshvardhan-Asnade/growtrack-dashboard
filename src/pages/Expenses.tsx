@@ -67,7 +67,7 @@ export default function Expenses() {
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight">Financial Overview</h1>
-                    <p className="text-muted-foreground mt-1">Track your income and expenses.</p>
+
                 </div>
                 <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
                     <DialogTrigger asChild>
@@ -80,7 +80,7 @@ export default function Expenses() {
                             <DialogTitle>Add New {type === 'income' ? 'Income' : 'Expense'}</DialogTitle>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
-                            <Tabs value={type} onValueChange={(v) => setType(v as any)} className="w-full">
+                            <Tabs value={type} onValueChange={(v) => setType(v as "expense" | "income")} className="w-full">
                                 <TabsList className="grid w-full grid-cols-2">
                                     <TabsTrigger value="expense">Expense</TabsTrigger>
                                     <TabsTrigger value="income">Income</TabsTrigger>

@@ -20,11 +20,12 @@ const Auth = () => {
             });
 
             if (error) throw error;
-        } catch (error: any) {
+        } catch (error: unknown) {
+            const err = error as Error;
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: error.message,
+                description: err.message,
             });
             setLoading(false);
         }

@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { calculateScore, Habit } from '@/lib/habitData';
+import { calculateScore } from '@/lib/habitData';
+import { AppHabit, HabitLog, HabitStatus } from '@/types';
 import { useHabits } from '@/hooks/useHabits';
 import GreetingCard from '@/components/GreetingCard';
 import CalendarCard from '@/components/CalendarCard';
@@ -32,7 +33,9 @@ const Index = () => {
   const score = calculateScore(habits);
   const bestStreak = habits.length > 0 ? Math.max(...habits.map(h => h.bestStreak)) : 0;
 
-  const handleToggle = (id: string, currentStatus: any) => {
+
+
+  const handleToggle = (id: string, currentStatus: HabitStatus) => {
     // Optimistically toggle or wait for mutation
     // Here we pass the current status to the mutation to decide the next status
     toggleHabit(id, currentStatus);
@@ -46,8 +49,8 @@ const Index = () => {
 
     const scores: Record<string, number> = {};
     // Group logs by date
-    const logsByDate: Record<string, any[]> = {};
-    logs.forEach((l: any) => {
+    const logsByDate: Record<string, HabitLog[]> = {};
+    logs.forEach((l: HabitLog) => {
       if (!logsByDate[l.date]) logsByDate[l.date] = [];
       logsByDate[l.date].push(l);
     });
@@ -91,10 +94,10 @@ const Index = () => {
 
     daysInWeek.forEach(day => {
       const dateStr = format(day, 'yyyy-MM-dd');
-      const dayLogs = logs?.filter((l: any) => l.date === dateStr) || [];
+      const dayLogs = logs?.filter((l) => l.date === dateStr) || [];
 
-      totalCompleted += dayLogs.filter((l: any) => l.status === 'done').length;
-      totalMissed += dayLogs.filter((l: any) => l.status === 'missed').length;
+      totalCompleted += dayLogs.filter((l) => l.status === 'done').length;
+      totalMissed += dayLogs.filter((l) => l.status === 'missed').length;
 
       if (dailyScores[dateStr] !== undefined) {
         totalScore += dailyScores[dateStr];
@@ -133,7 +136,7 @@ const Index = () => {
     const days = eachDayOfInterval({ start, end: today });
 
     let totalCompleted = 0;
-    let totalHabitsCount = habits.length * days.length;
+    const totalHabitsCount = habits.length * days.length;
     let perfectDays = 0;
     let bestDayName = '-';
     let worstDayName = '-';
@@ -148,15 +151,15 @@ const Index = () => {
       if (s > maxScore) { maxScore = s; bestDayName = format(day, 'EEEE'); }
       if (s < minScore && dailyScores[dateStr] !== undefined) { minScore = s; worstDayName = format(day, 'EEEE'); }
 
-      const dayLogs = logs?.filter((l: any) => l.date === dateStr) || [];
-      totalCompleted += dayLogs.filter((l: any) => l.status === 'done').length;
+      const dayLogs = logs?.filter((l) => l.date === dateStr) || [];
+      totalCompleted += dayLogs.filter((l) => l.status === 'done').length;
     });
 
     // Calculate Breakdown
     const colors = ['bg-success', 'bg-primary', 'bg-warning', 'bg-accent', 'bg-secondary'];
     const breakdown = habits.map((h, i) => {
-      const habitLogs = logs?.filter((l: any) => l.habit_id === h.id) || [];
-      const completedCount = habitLogs.filter((l: any) => {
+      const habitLogs = logs?.filter((l) => l.habit_id === h.id) || [];
+      const completedCount = habitLogs.filter((l) => {
         const d = new Date(l.date);
         return l.status === 'done' && d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear();
       }).length;
@@ -216,7 +219,7 @@ const Index = () => {
   // 5. XP & Level
   const levelStats = useMemo(() => {
     // Simple Gamification: 10 XP per completed habit
-    const totalCompleted = logs?.filter((l: any) => l.status === 'done').length || 0;
+    const totalCompleted = logs?.filter((l) => l.status === 'done').length || 0;
     const xp = totalCompleted * 10;
 
     // Levels: 
@@ -227,7 +230,7 @@ const Index = () => {
 
     let level = 1;
     let maxXp = 500;
-    let currentLevelXp = xp;
+    const currentLevelXp = xp;
 
     if (xp > 500) { level = 2; maxXp = 1500; }
     if (xp > 1500) { level = 3; maxXp = 3000; }

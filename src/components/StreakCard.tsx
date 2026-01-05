@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion';
 import { Flame, Zap } from 'lucide-react';
-import { Habit } from '@/lib/habitData';
+import { AppHabit } from '@/types';
 
 interface StreakCardProps {
-  habits: Habit[];
+  habits: AppHabit[];
 }
 
 const StreakCard = ({ habits }: StreakCardProps) => {
@@ -15,7 +15,7 @@ const StreakCard = ({ habits }: StreakCardProps) => {
   const totalStreak = topStreaks.reduce((sum, h) => sum + h.streak, 0);
 
   return (
-    <motion.div 
+    <motion.div
       className="bento-card-accent"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}

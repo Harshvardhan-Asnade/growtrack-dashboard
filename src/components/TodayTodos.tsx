@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion';
 import { Check, Clock, MapPin, Trash2 } from 'lucide-react';
-import { Habit } from '@/lib/habitData';
+import { AppHabit } from '@/types';
 
 interface TodayTodosProps {
-  habits: Habit[];
+  habits: AppHabit[];
   onToggle: (id: string) => void;
   onDelete?: (id: string) => void;
 }

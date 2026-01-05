@@ -1,4 +1,7 @@
 import type { Config } from "tailwindcss";
+import talwindcssAnimate from "tailwindcss-animate";
+import typography from "@tailwindcss/typography";
+
 
 export default {
   darkMode: ["class"],
@@ -108,5 +111,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [talwindcssAnimate, typography],
 } satisfies Config;

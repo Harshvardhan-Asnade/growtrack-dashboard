@@ -37,8 +37,9 @@ export default function Settings() {
 
             if (error) throw error;
             toast.success("Profile updated successfully");
-        } catch (error: any) {
-            toast.error(error.message);
+        } catch (error: unknown) {
+            const err = error as Error;
+            toast.error(err.message);
         } finally {
             setLoading(false);
         }

@@ -1,11 +1,11 @@
 import { motion } from 'framer-motion';
-import { Habit } from '@/lib/habitData';
+import { AppHabit, HabitLog } from '@/types';
 import { useMemo } from 'react';
 import { subDays, isAfter } from 'date-fns';
 
 interface HabitBarsChartProps {
-  habits: Habit[];
-  logs?: any[];
+  habits: AppHabit[];
+  logs?: HabitLog[];
 }
 
 const colors = ['bg-orange-400', 'bg-blue-400', 'bg-cyan-400', 'bg-purple-400', 'bg-amber-400', 'bg-emerald-400', 'bg-sky-400'];
@@ -18,7 +18,7 @@ const HabitBarsChart = ({ habits, logs = [] }: HabitBarsChartProps) => {
 
     return habits.map((habit, index) => {
       // Filter logs for this habit in the last 7 days
-      const recentLogs = logs.filter((l: any) => {
+      const recentLogs = logs.filter((l) => {
         return l.habit_id === habit.id &&
           l.status === 'done' &&
           isAfter(new Date(l.date), startOfWeek);

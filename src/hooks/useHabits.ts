@@ -1,7 +1,8 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { Habit, HabitStatus, todayHabits } from "@/lib/habitData";
+import { AppHabit, HabitLog, HabitStatus } from "@/types";
+import { todayHabits } from "@/lib/habitData";
 import { useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
@@ -36,19 +37,20 @@ export const useHabits = () => {
 
             // 3. Transform to application Habit type
             // This logic replicates the "streak" calculation on the client side for now
-            const transformedHabits: Habit[] = habitsData.map((h: any) => {
-                const habitLogs = logsData?.filter((l: any) => l.habit_id === h.id) || [];
+            const transformedHabits: AppHabit[] = habitsData.map((h: { id: string; name: string; icon: string }) => {
+                const habitLogs = logsData?.filter((l: HabitLog) => l.habit_id === h.id) || [];
 
                 // Find today's log
                 const today = new Date().toISOString().split("T")[0];
-                const todayLog = habitLogs.find((l: any) => l.date === today);
+                const todayLog = habitLogs.find((l: HabitLog) => l.date === today);
 
                 // Calculate Streak (Simplified for now: count consecutive days backwards from today/yesterday)
                 let currentStreak = 0;
+                // eslint-disable-next-line prefer-const
                 let checkDate = new Date();
-                // If not done today, start checking from yesterday? 
+                // If not done today, start checking from yesterday?
                 // Logic: if today is done, streak includes today. If today is pending, streak includes up to yesterday.
-                // If today is missed/missed yesterday, streak is broken? 
+                // If today is missed/missed yesterday, streak is broken?
                 // For simplicity, let's just count continuous 'done' status backwards.
 
                 // Helper to formatting date as YYYY-MM-DD
@@ -67,7 +69,7 @@ export const useHabits = () => {
                     const d = new Date();
                     d.setDate(d.getDate() - dayOffset);
                     const dateStr = fmt(d);
-                    const log = habitLogs.find((l: any) => l.date === dateStr);
+                    const log = habitLogs.find((l: HabitLog) => l.date === dateStr);
 
                     if (dayOffset === 0 && (!log || log.status !== 'done')) {
                         // If today is not done, we don't increment yet, but we check yesterday

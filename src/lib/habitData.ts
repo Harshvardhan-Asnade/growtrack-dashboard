@@ -1,19 +1,10 @@
 import { Dumbbell, BookOpen, Code, Linkedin, GraduationCap, Droplets } from 'lucide-react';
 
+import { AppHabit } from '@/types';
+
 export type HabitStatus = 'done' | 'missed' | 'pending';
 
-export interface Habit {
-  id: string;
-  name: string;
-  icon: string;
-  status: HabitStatus;
-  streak: number;
-  bestStreak: number;
-  metrics?: {
-    label: string;
-    value: string;
-  };
-}
+export type Habit = AppHabit;
 
 export interface DayData {
   date: Date;
@@ -22,7 +13,7 @@ export interface DayData {
 }
 
 // Icon mapping for habits
-export const habitIcons: Record<string, any> = {
+export const habitIcons: Record<string, string> = {
   running: '🏃',
   gym: '🏋️',
   bath: '🚿',
@@ -36,7 +27,7 @@ export const habitIcons: Record<string, any> = {
 export const generateHabits = (date: Date): Habit[] => {
   const dayOfWeek = date.getDay();
   const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-  
+
   return [
     {
       id: 'running',
@@ -187,7 +178,7 @@ export const calculateDisciplineLevel = (avgScore: number): number => {
 export const generateWeeklyData = (): DayData[] => {
   const data: DayData[] = [];
   const today = new Date();
-  
+
   for (let i = 6; i >= 0; i--) {
     const date = new Date(today);
     date.setDate(date.getDate() - i);
@@ -198,7 +189,7 @@ export const generateWeeklyData = (): DayData[] => {
       score: calculateScore(habits),
     });
   }
-  
+
   return data;
 };
 
@@ -207,7 +198,7 @@ export const generateMonthlyData = (): { date: Date; score: number }[] => {
   const data: { date: Date; score: number }[] = [];
   const today = new Date();
   const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-  
+
   for (let i = 1; i <= daysInMonth; i++) {
     const date = new Date(today.getFullYear(), today.getMonth(), i);
     if (date <= today) {
@@ -217,11 +208,11 @@ export const generateMonthlyData = (): { date: Date; score: number }[] => {
       });
     }
   }
-  
+
   // Set today's score based on actual habits
   if (data.length > 0) {
     data[data.length - 1].score = calculateScore(todayHabits);
   }
-  
+
   return data;
 };

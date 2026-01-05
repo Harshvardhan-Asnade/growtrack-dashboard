@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { Plus, Trash2, Wallet, TrendingUp, TrendingDown, Calendar as CalendarIcon } from "lucide-react";
-import { format } from "date-fns";
+import { format, differenceInDays } from "date-fns";
 import { useFinance, Transaction } from "@/hooks/useFinance";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,11 @@ export default function Expenses() {
     const [categoryId, setCategoryId] = useState("");
     const [type, setType] = useState<"expense" | "income">("expense");
     const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+
+    const isEditable = (dateStr: string) => {
+        const daysDiff = differenceInDays(new Date(), new Date(dateStr));
+        return daysDiff <= 7;
+    };
 
     if (isLoading) {
         return (
@@ -184,35 +189,43 @@ export default function Expenses() {
                                 No transactions yet. Add one to get started!
                             </div>
                         ) : (
-                            transactions.map((t) => (
-                                <div key={t.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors group">
-                                    <div className="flex items-center gap-4">
-                                        <div className={`p-2 rounded-full ${t.categories?.color || 'bg-gray-100'} bg-opacity-20`}>
-                                            <div className={`w-4 h-4 rounded-full ${t.categories?.color || 'bg-gray-400'}`} />
+                            transactions.map((t) => {
+                                const editable = isEditable(t.date);
+                                return (
+                                    <div key={t.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors group">
+                                        <div className="flex items-center gap-4">
+                                            <div className={`p-2 rounded-full ${t.categories?.color || 'bg-gray-100'} bg-opacity-20`}>
+                                                <div className={`w-4 h-4 rounded-full ${t.categories?.color || 'bg-gray-400'}`} />
+                                            </div>
+                                            <div>
+                                                <p className="font-medium">{t.description || t.categories?.name || 'Unknown'}</p>
+                                                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                                    <CalendarIcon className="w-3 h-3" />
+                                                    {format(new Date(t.date), 'MMM d, yyyy')} • {t.categories?.name}
+                                                    {!editable && <span className="text-xs text-muted-foreground italic ml-2">(Read-only)</span>}
+                                                </p>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <p className="font-medium">{t.description || t.categories?.name || 'Unknown'}</p>
-                                            <p className="text-xs text-muted-foreground flex items-center gap-1">
-                                                <CalendarIcon className="w-3 h-3" />
-                                                {format(new Date(t.date), 'MMM d, yyyy')} • {t.categories?.name}
-                                            </p>
+                                        <div className="flex items-center gap-4">
+                                            <span className={`font-semibold ${t.type === 'income' ? 'text-emerald-600' : 'text-foreground'}`}>
+                                                {t.type === 'income' ? '+' : '-'}${t.amount}
+                                            </span>
+                                            {editable && (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+                                                    onClick={() => deleteTransaction(t.id)}
+                                                    title="Delete transaction"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </Button>
+                                            )}
+                                            {!editable && <div className="w-10" />} {/* Spacer to align amounts if button is missing */}
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-4">
-                                        <span className={`font-semibold ${t.type === 'income' ? 'text-emerald-600' : 'text-foreground'}`}>
-                                            {t.type === 'income' ? '+' : '-'}${t.amount}
-                                        </span>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
-                                            onClick={() => deleteTransaction(t.id)}
-                                        >
-                                            <Trash2 className="w-4 h-4" />
-                                        </Button>
-                                    </div>
-                                </div>
-                            ))
+                                );
+                            })
                         )}
                     </div>
                 </CardContent>

@@ -20,13 +20,22 @@ import { startOfWeek, endOfWeek, eachDayOfInterval, format, startOfMonth } from 
 
 
 import CreateHabitModal from '@/components/CreateHabitModal';
+import EditHabitModal from '@/components/EditHabitModal';
 import HabitCompletionModal from '@/components/HabitCompletionModal';
 
 const Index = () => {
   const { habits, logs, toggleHabit, seedHabits, isLoading, hasHabits, deleteHabit } = useHabits();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedHabitForEdit, setSelectedHabitForEdit] = useState<AppHabit | null>(null);
+
   const [isCompletionModalOpen, setIsCompletionModalOpen] = useState(false);
   const [selectedHabitForCompletion, setSelectedHabitForCompletion] = useState<AppHabit | null>(null);
+
+  const handleEditHabit = (habit: AppHabit) => {
+    setSelectedHabitForEdit(habit);
+    setIsEditModalOpen(true);
+  };
 
   const score = calculateScore(habits);
   const bestStreak = habits.length > 0 ? Math.max(...habits.map(h => h.bestStreak)) : 0;
@@ -102,7 +111,7 @@ const Index = () => {
             <TodayTodos habits={habits} onToggle={(id) => {
               const habit = habits.find(h => h.id === id);
               if (habit) handleToggle(id, habit.status);
-            }} onDelete={deleteHabit} />
+            }} onDelete={deleteHabit} onEdit={handleEditHabit} />
           ) : (
             <button onClick={() => seedHabits()} className="w-full btn-primary py-3">
               Start Tracking Habits
@@ -127,7 +136,6 @@ const Index = () => {
           {/* Row 1: Daily Overview & Actions */}
           <div className="col-span-3 space-y-3">
             <GreetingCard onNewHabit={() => setIsCreateModalOpen(true)} />
-
             <AnalyticsCard score={score} streak={bestStreak} />
             <LevelCard stats={levelStats} />
           </div>
@@ -137,9 +145,9 @@ const Index = () => {
               <TodayTodos habits={habits} onToggle={(id) => {
                 const habit = habits.find(h => h.id === id);
                 if (habit) handleToggle(id, habit.status);
-              }} onDelete={deleteHabit} />
+              }} onDelete={deleteHabit} onEdit={handleEditHabit} />
             ) : (
-              <div className="flex flex-col items-center justify-center p-6 border rounded-xl bg-card text-card-foreground shadow-sm">
+              <div className="flex flex-col items-center justify-center p-6 border rounded-xl bg-card text-card-foreground shadow-sm h-full">
                 <p className="mb-4 text-sm text-muted-foreground">No habits found.</p>
                 <div className="flex gap-2">
                   <button onClick={() => seedHabits()} className="btn-primary px-4 py-2 text-xs">
@@ -154,25 +162,15 @@ const Index = () => {
           </div>
 
           <div className="col-span-3">
-            {/* Calendar moved to Habits/Analytics, keeping Streak here */}
             <StreakCard habits={habits} />
           </div>
 
-          <div className="col-span-2 space-y-3">
+          <div className="col-span-3 space-y-3">
             <WeatherMoodCard />
             <IntegrationsCard />
           </div>
 
-          <div className="col-span-4">
-            {/* Week Summary moved/removed */}
-            <EventsCard />
-          </div>
-
-          <div className="col-span-3">
-            <CommunityCard />
-          </div>
-
-          {/* Row 3: Achievements & Goals */}
+          {/* Row 2: Achievements & Goals */}
           <div className="col-span-6">
             <AchievementsCard />
           </div>
@@ -181,23 +179,31 @@ const Index = () => {
             <WrappedCard />
           </div>
 
-
-          {/* Row 6: Secondary Features */}
-          <div className="col-span-6">
+          {/* Row 3: Secondary Features */}
+          <div className="col-span-4">
             <EventsCard />
           </div>
 
-          <div className="col-span-6">
+          <div className="col-span-4">
+            <CommunityCard />
+          </div>
+
+          <div className="col-span-4">
             <MobileAppCard />
           </div>
 
-          {/* Row 7: Inspirational Footer */}
+          {/* Row 4: Inspirational Footer */}
           <div className="col-span-12">
             <QuoteCard />
           </div>
         </div>
       </div>
       <CreateHabitModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} />
+      <EditHabitModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        habit={selectedHabitForEdit}
+      />
       <HabitCompletionModal
         isOpen={isCompletionModalOpen}
         onClose={() => setIsCompletionModalOpen(false)}

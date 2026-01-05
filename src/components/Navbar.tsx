@@ -12,9 +12,13 @@ const Navbar = () => {
         { name: "Profile", path: "/settings", icon: User },
     ];
 
+    if (location.pathname === "/auth") {
+        return null;
+    }
+
     return (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 shadow-2xl">
-            <nav className="flex items-center gap-2 p-2 rounded-full bg-primary text-primary-foreground border border-border/50 backdrop-blur-sm">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+            <nav className="flex items-center gap-1 p-1.5 rounded-full bg-background/90 border border-border/40 backdrop-blur-xl shadow-lg ring-1 ring-white/10">
                 {navItems.map((item) => {
                     const isActive = location.pathname === item.path;
                     const Icon = item.icon;
@@ -24,10 +28,10 @@ const Navbar = () => {
                             key={item.path}
                             to={item.path}
                             className={cn(
-                                "flex items-center justify-center p-2 rounded-full transition-all duration-300 ease-in-out",
+                                "flex items-center justify-center p-2.5 rounded-full transition-all duration-300 ease-out",
                                 isActive
-                                    ? "bg-background text-primary px-4 shadow-sm"
-                                    : "text-primary-foreground/80 hover:bg-primary-foreground/10 px-2"
+                                    ? "bg-primary text-primary-foreground px-5 shadow-md scale-105"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50 px-2.5"
                             )}
                         >
                             <Icon className={cn("w-5 h-5", isActive && "mr-2")} />

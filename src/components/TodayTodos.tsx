@@ -1,11 +1,12 @@
 import { motion } from 'framer-motion';
-import { Check, Clock, MapPin, Trash2 } from 'lucide-react';
+import { Check, Clock, Trash2, Pencil } from 'lucide-react';
 import { AppHabit } from '@/types';
 
 interface TodayTodosProps {
   habits: AppHabit[];
   onToggle: (id: string) => void;
   onDelete?: (id: string) => void;
+  onEdit?: (habit: AppHabit) => void;
 }
 
 const habitColors: Record<string, string> = {
@@ -18,16 +19,6 @@ const habitColors: Record<string, string> = {
   linkedin: 'bg-sky-100',
 };
 
-const habitLocations: Record<string, string> = {
-  running: 'Outdoors',
-  gym: 'Fitness Center',
-  bath: 'Home',
-  college: 'Campus',
-  dsa: 'Study Room',
-  leetcode: 'Home',
-  linkedin: 'Anywhere',
-};
-
 const habitTimes: Record<string, string> = {
   running: '06:00am',
   gym: '07:00am',
@@ -38,7 +29,7 @@ const habitTimes: Record<string, string> = {
   linkedin: '09:00pm',
 };
 
-const TodayTodos = ({ habits, onToggle, onDelete }: TodayTodosProps) => {
+const TodayTodos = ({ habits, onToggle, onDelete, onEdit }: TodayTodosProps) => {
   return (
     <motion.div
       className="bento-card"
@@ -48,7 +39,7 @@ const TodayTodos = ({ habits, onToggle, onDelete }: TodayTodosProps) => {
     >
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-sm font-semibold text-foreground">Today's Habits</h3>
-        <span className="text-[10px] text-muted-foreground hover:text-primary transition-colors cursor-pointer">View Details</span>
+
       </div>
 
       <div className="space-y-0.5 border border-border rounded-xl p-1.5">
@@ -79,6 +70,18 @@ const TodayTodos = ({ habits, onToggle, onDelete }: TodayTodosProps) => {
 
             {/* Actions */}
             <div className="flex items-center gap-2">
+              {onEdit && (
+                <button
+                  className="opacity-0 group-hover:opacity-100 p-1.5 text-muted-foreground hover:text-primary transition-all"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit(habit);
+                  }}
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+              )}
+
               {onDelete && (
                 <button
                   className="opacity-0 group-hover:opacity-100 p-1.5 text-muted-foreground hover:text-destructive transition-all"

@@ -47,27 +47,9 @@ const GreetingCard = ({ onNewHabit }: GreetingCardProps) => {
             {format(now, 'd MMM yyyy, h:mm a')}
           </p>
         </div>
-        <button
-          onClick={() => signOut()}
-          className="text-muted-foreground hover:text-foreground p-1"
-          title="Sign Out"
-        >
-          <LogOut className="w-4 h-4" />
-        </button>
       </div>
 
-      <button
-        onClick={onNewHabit}
-        className="btn-primary w-full mb-1.5 text-xs py-1.5"
-      >
-        <Plus className="w-3 h-3" />
-        New Habit
-      </button>
-
-      <button className="btn-outline w-full text-xs py-1.5">
-        Browse Popular Habits
-      </button>
-    </motion.div>
+    </motion.div >
   );
 };
 

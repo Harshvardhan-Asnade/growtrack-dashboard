@@ -209,6 +209,39 @@ export const useHabits = () => {
         }
     });
 
+    // Update Habit Mutation
+    const updateHabitMutation = useMutation({
+        mutationFn: async ({ id, name, icon, questionsEnabled, questions }: { id: string; name: string; icon: string; questionsEnabled?: boolean; questions?: Question[] }) => {
+            if (!user) throw new Error("No user");
+
+            const { error } = await supabase
+                .from("habits")
+                .update({
+                    name,
+                    icon,
+                    questions_enabled: questionsEnabled,
+                    questions: questions
+                })
+                .eq("id", id);
+
+            if (error) throw error;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["habits"] });
+            toast({
+                title: "Habit updated",
+                description: "Your habit has been updated successfully."
+            });
+        },
+        onError: (err) => {
+            toast({
+                variant: "destructive",
+                title: "Failed to update habit",
+                description: err.message
+            });
+        }
+    });
+
     // Delete Habit Mutation
     const deleteHabitMutation = useMutation({
         mutationFn: async (id: string) => {
@@ -253,6 +286,7 @@ export const useHabits = () => {
         toggleHabit: (id: string, currentStatus: HabitStatus, answers?: Record<string, string | number>) => toggleHabitMutation.mutate({ id, currentStatus, answers }),
         seedHabits: () => seedHabitsMutation.mutate(),
         createHabit: (name: string, icon: string, questionsEnabled?: boolean, questions?: Question[]) => createHabitMutation.mutate({ name, icon, questionsEnabled, questions }),
+        updateHabit: (id: string, name: string, icon: string, questionsEnabled?: boolean, questions?: Question[]) => updateHabitMutation.mutate({ id, name, icon, questionsEnabled, questions }),
         deleteHabit: (id: string) => deleteHabitMutation.mutate(id),
         hasHabits: habits && habits.length > 0
     };

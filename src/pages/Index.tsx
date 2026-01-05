@@ -4,10 +4,8 @@ import { calculateScore } from '@/lib/habitData';
 import { AppHabit, HabitLog, HabitStatus } from '@/types';
 import { useHabits } from '@/hooks/useHabits';
 import GreetingCard from '@/components/GreetingCard';
-import CalendarCard from '@/components/CalendarCard';
 import TodayTodos from '@/components/TodayTodos';
 import AnalyticsCard from '@/components/AnalyticsCard';
-import HabitBarsChart from '@/components/HabitBarsChart';
 import StreakCard from '@/components/StreakCard';
 import QuoteCard from '@/components/QuoteCard';
 import LevelCard from '@/components/LevelCard';
@@ -15,13 +13,11 @@ import CommunityCard from '@/components/CommunityCard';
 import WrappedCard from '@/components/WrappedCard';
 import MobileAppCard from '@/components/MobileAppCard';
 import EventsCard from '@/components/EventsCard';
-import WeekSummaryCard from '@/components/WeekSummaryCard';
 import IntegrationsCard from '@/components/IntegrationsCard';
 import WeatherMoodCard from '@/components/WeatherMoodCard';
-import MonthlyProgressCard from '@/components/MonthlyProgressCard';
-import YearlyHeatmapCard from '@/components/YearlyHeatmapCard';
 import AchievementsCard from '@/components/AchievementsCard';
-import { subDays, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, format, startOfMonth, endOfMonth, startOfYear, isAfter } from 'date-fns';
+import { startOfWeek, endOfWeek, eachDayOfInterval, format, startOfMonth } from 'date-fns';
+
 
 import CreateHabitModal from '@/components/CreateHabitModal';
 
@@ -42,178 +38,11 @@ const Index = () => {
 
   // --- Analytics Calculations ---
 
-  // 1. Daily Scores map (Date string -> Score)
-  const dailyScores = useMemo(() => {
-    if (!logs || !habits.length) return {};
 
-    const scores: Record<string, number> = {};
-    // Group logs by date
-    const logsByDate: Record<string, HabitLog[]> = {};
-    logs.forEach((l: HabitLog) => {
-      if (!logsByDate[l.date]) logsByDate[l.date] = [];
-      logsByDate[l.date].push(l);
-    });
 
-    Object.keys(logsByDate).forEach(dateStr => {
-      const dayLogs = logsByDate[dateStr];
-      const completed = dayLogs.filter(l => l.status === 'done').length;
-      // Assumption: Total habits for history is same as current habits count (simplification)
-      // Ideally we should track active habits per day, but for now using current count is okay.
-      const total = habits.length;
-      scores[dateStr] = total > 0 ? Math.round((completed / total) * 100) : 0;
-    });
-    return scores;
-  }, [logs, habits]);
 
-  // 2. Calendar Data
-  const { completedDays, partialDays } = useMemo(() => {
-    const completed: Date[] = [];
-    const partial: Date[] = [];
 
-    Object.entries(dailyScores).forEach(([dateStr, dayScore]) => {
-      const date = new Date(dateStr);
-      if (dayScore >= 80) completed.push(date);
-      else if (dayScore > 0) partial.push(date);
-    });
 
-    return { completedDays: completed, partialDays: partial };
-  }, [dailyScores]);
-
-  // 3. Week Summary
-  const weekSummary = useMemo(() => {
-    const today = new Date();
-    const start = startOfWeek(today);
-    const end = today; // up to today
-
-    const daysInWeek = eachDayOfInterval({ start, end });
-    let totalCompleted = 0;
-    let totalMissed = 0;
-    let totalScore = 0;
-    let daysWithHabits = 0;
-
-    daysInWeek.forEach(day => {
-      const dateStr = format(day, 'yyyy-MM-dd');
-      const dayLogs = logs?.filter((l) => l.date === dateStr) || [];
-
-      totalCompleted += dayLogs.filter((l) => l.status === 'done').length;
-      totalMissed += dayLogs.filter((l) => l.status === 'missed').length;
-
-      if (dailyScores[dateStr] !== undefined) {
-        totalScore += dailyScores[dateStr];
-        daysWithHabits++;
-      }
-    });
-
-    const pending = (habits.length * daysInWeek.length) - (totalCompleted + totalMissed);
-    // naive pending calc
-
-    // Best Day calculation
-    let maxScore = -1;
-    let bestDayName = '-';
-    daysInWeek.forEach(day => {
-      const s = dailyScores[format(day, 'yyyy-MM-dd')] || 0;
-      if (s > maxScore) {
-        maxScore = s;
-        bestDayName = format(day, 'EEEE');
-      }
-    });
-
-    return {
-      completed: totalCompleted,
-      missed: totalMissed,
-      pending: Math.max(0, pending),
-      avgScore: daysWithHabits > 0 ? Math.round(totalScore / daysWithHabits) : 0,
-      bestDay: bestDayName === '-' ? format(today, 'EEEE') : bestDayName,
-      totalHabits: habits.length * 7,
-    };
-  }, [logs, dailyScores, habits]);
-
-  // 4. Monthly Stats & Breakdown
-  const { monthlyStats, habitBreakdown, weeklyTrend } = useMemo(() => {
-    const today = new Date();
-    const start = startOfMonth(today);
-    const days = eachDayOfInterval({ start, end: today });
-
-    let totalCompleted = 0;
-    const totalHabitsCount = habits.length * days.length;
-    let perfectDays = 0;
-    let bestDayName = '-';
-    let worstDayName = '-';
-    let maxScore = -1;
-    let minScore = 101;
-
-    days.forEach(day => {
-      const dateStr = format(day, 'yyyy-MM-dd');
-      const s = dailyScores[dateStr] || 0;
-
-      if (s >= 100) perfectDays++;
-      if (s > maxScore) { maxScore = s; bestDayName = format(day, 'EEEE'); }
-      if (s < minScore && dailyScores[dateStr] !== undefined) { minScore = s; worstDayName = format(day, 'EEEE'); }
-
-      const dayLogs = logs?.filter((l) => l.date === dateStr) || [];
-      totalCompleted += dayLogs.filter((l) => l.status === 'done').length;
-    });
-
-    // Calculate Breakdown
-    const colors = ['bg-success', 'bg-primary', 'bg-warning', 'bg-accent', 'bg-secondary'];
-    const breakdown = habits.map((h, i) => {
-      const habitLogs = logs?.filter((l) => l.habit_id === h.id) || [];
-      const completedCount = habitLogs.filter((l) => {
-        const d = new Date(l.date);
-        return l.status === 'done' && d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear();
-      }).length;
-      // Total possible is days so far in month? Or total days in month? 
-      // Usually "progress" implies target for the month. Let's say days so far.
-      const totalPossible = days.length;
-
-      return {
-        name: h.name,
-        completed: completedCount,
-        total: totalPossible,
-        color: colors[i % colors.length]
-      };
-    });
-
-    // Calculate Weekly Trend (last 7 weeks)
-    const trend = [];
-    for (let i = 6; i >= 0; i--) {
-      const endOfWeekDate = subDays(today, i * 7);
-      const startOfWeekDate = subDays(endOfWeekDate, 6);
-      // actually let's just grab 7 arbitrary points or "weeks" ending today? 
-      // Implementation: Average score of each of the last 7 weeks.
-
-      let weekScoreSum = 0;
-      let daysCount = 0;
-      for (let d = 0; d < 7; d++) {
-        const day = subDays(endOfWeekDate, d);
-        const s = dailyScores[format(day, 'yyyy-MM-dd')];
-        if (s !== undefined) {
-          weekScoreSum += s;
-          daysCount++;
-        }
-      }
-      trend.push(daysCount > 0 ? Math.round(weekScoreSum / daysCount) : 0);
-    }
-    // Reverse to show oldest to newest? Loop went 6..0 so (today-42days) to (today). 
-    // i=6 => 6 weeks ago. i=0 => this week.
-    // So order is correct: [Week-6, ..., Week-0]
-
-    return {
-      monthlyStats: {
-        completionRate: totalHabitsCount > 0 ? Math.round((totalCompleted / totalHabitsCount) * 100) : 0,
-        lastMonthRate: 0, // TODO: Calculate last month
-        totalCompleted,
-        totalHabits: totalHabitsCount,
-        bestDay: bestDayName,
-        worstDay: worstDayName === '-' ? 'None' : worstDayName,
-        perfectDays,
-        currentStreak: 0,
-        longestStreak: 0,
-      },
-      habitBreakdown: breakdown,
-      weeklyTrend: trend
-    };
-  }, [logs, dailyScores, habits]);
 
   // 5. XP & Level
   const levelStats = useMemo(() => {
@@ -243,23 +72,7 @@ const Index = () => {
     };
   }, [logs]);
 
-  // 6. Yearly Heatmap Data
-  const heatmapData = useMemo(() => {
-    const data: { date: Date; score: number }[] = [];
-    const today = new Date();
-    // Generate last 365 days or from start of year? Let's do start of year.
-    const start = startOfYear(today);
-    const days = eachDayOfInterval({ start, end: today });
 
-    days.forEach(day => {
-      const dateStr = format(day, 'yyyy-MM-dd');
-      data.push({
-        date: day,
-        score: dailyScores[dateStr] || 0
-      });
-    });
-    return data;
-  }, [dailyScores]);
 
   if (isLoading) {
     return <div className="min-h-screen flex items-center justify-center">Loading habits...</div>;
@@ -283,12 +96,7 @@ const Index = () => {
             </button>
           )}
           <AnalyticsCard score={score} streak={bestStreak} />
-          <WeekSummaryCard {...weekSummary} />
-          <CalendarCard completedDays={completedDays} partialDays={partialDays} />
-          <MonthlyProgressCard stats={monthlyStats} breakdown={habitBreakdown} weeklyTrend={weeklyTrend} />
-          <YearlyHeatmapCard data={heatmapData} />
           <AchievementsCard />
-          <HabitBarsChart habits={habits} logs={logs} />
           <WeatherMoodCard />
           <StreakCard habits={habits} />
           <CommunityCard />
@@ -333,25 +141,18 @@ const Index = () => {
           </div>
 
           <div className="col-span-3">
-            <MonthlyProgressCard stats={monthlyStats} breakdown={habitBreakdown} weeklyTrend={weeklyTrend} />
+            {/* Calendar moved to Habits/Analytics, keeping Streak here */}
+            <StreakCard habits={habits} />
           </div>
 
-          <div className="col-span-3">
-            <CalendarCard completedDays={completedDays} partialDays={partialDays} />
-          </div>
-
-          {/* Row 2: Progress & Social */}
           <div className="col-span-2 space-y-3">
             <WeatherMoodCard />
             <IntegrationsCard />
           </div>
 
           <div className="col-span-4">
-            <WeekSummaryCard {...weekSummary} />
-          </div>
-
-          <div className="col-span-3">
-            <StreakCard habits={habits} />
+            {/* Week Summary moved/removed */}
+            <EventsCard />
           </div>
 
           <div className="col-span-3">
@@ -367,15 +168,6 @@ const Index = () => {
             <WrappedCard />
           </div>
 
-          {/* Row 4: Data Visualization */}
-          <div className="col-span-12">
-            <YearlyHeatmapCard data={heatmapData} />
-          </div>
-
-          {/* Row 5: Habit Analysis */}
-          <div className="col-span-12">
-            <HabitBarsChart habits={habits} logs={logs} />
-          </div>
 
           {/* Row 6: Secondary Features */}
           <div className="col-span-6">

@@ -1,21 +1,36 @@
 import { motion } from 'framer-motion';
-import { Heart, Users, TrendingUp } from 'lucide-react';
+import { Plus, Sparkles, TrendingUp } from 'lucide-react';
+import { useHabits } from '@/hooks/useHabits';
+import { toast } from 'sonner';
 
-interface CommunityHabit {
+interface SuggestedHabit {
   id: string;
   name: string;
   icon: string;
-  likes: string;
-  trending?: boolean;
+  tag: string;
 }
 
-const communityHabits: CommunityHabit[] = [
-  { id: '1', name: 'We go jimmmm!!', icon: '💪', likes: '4.2k', trending: true },
-  { id: '2', name: 'The 5am club', icon: '⏰', likes: '5.4k' },
-  { id: '3', name: 'Daily meditation', icon: '🧘', likes: '3.1k' },
+const suggestions: SuggestedHabit[] = [
+  { id: '1', name: 'Drink Water', icon: '💧', tag: 'Health' },
+  { id: '2', name: 'Read 10 pages', icon: '📚', tag: 'Mind' },
+  { id: '3', name: 'Meditate', icon: '🧘', tag: 'Calm' },
 ];
 
 const CommunityCard = () => {
+  const { createHabit, habits } = useHabits();
+
+  const handleAdd = (h: SuggestedHabit) => {
+    // Prevent duplicates? logic could be here, but for now just allow add.
+    // Ideally check if habit with same name exists.
+    const exists = habits.some(existing => existing.name === h.name);
+    if (exists) {
+      toast.error("You already have this habit!");
+      return;
+    }
+    createHabit(h.name, h.icon);
+    toast.success(`Added ${h.name}`);
+  };
+
   return (
     <motion.div
       className="bento-card"
@@ -25,35 +40,31 @@ const CommunityCard = () => {
     >
       <div className="section-header">
         <div className="flex items-center gap-2">
-          <Users className="w-4 h-4 text-primary" />
-          <h3 className="section-title">Should Do!</h3>
+          <Sparkles className="w-4 h-4 text-primary" />
+          <h3 className="section-title">Suggested Habits</h3>
         </div>
-        <span className="view-details">View Details</span>
       </div>
 
       <div className="space-y-2">
-        {communityHabits.map((habit, index) => (
+        {suggestions.map((habit, index) => (
           <motion.div
             key={habit.id}
             className="flex items-center gap-3 p-2.5 rounded-xl bg-secondary/30 hover:bg-secondary/50 transition-colors cursor-pointer"
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.3 + index * 0.05 }}
+            onClick={() => handleAdd(habit)}
           >
             <span className="text-xl">{habit.icon}</span>
             <div className="flex-1">
               <p className="text-sm font-medium text-foreground">{habit.name}</p>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <Heart className="w-3 h-3 text-destructive fill-destructive" />
-                <span className="text-xs text-muted-foreground">{habit.likes} love this</span>
+                <span className="text-xs text-muted-foreground">{habit.tag}</span>
               </div>
             </div>
-            {habit.trending && (
-              <div className="flex items-center gap-1 px-2 py-0.5 bg-success/10 rounded-full">
-                <TrendingUp className="w-3 h-3 text-success" />
-                <span className="text-[10px] font-medium text-success">Hot</span>
-              </div>
-            )}
+            <div className="flex items-center gap-1 px-2 py-1 bg-primary/10 rounded-full">
+              <Plus className="w-3 h-3 text-primary" />
+            </div>
           </motion.div>
         ))}
       </div>

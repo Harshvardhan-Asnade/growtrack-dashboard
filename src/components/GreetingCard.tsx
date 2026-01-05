@@ -8,12 +8,15 @@ interface GreetingCardProps {
 }
 
 const GreetingCard = ({ onNewHabit }: GreetingCardProps) => {
-  const { signOut } = useAuth();
+  const { signOut, user, profile } = useAuth();
   const now = new Date();
   const hour = now.getHours();
 
   let greeting = 'Good Morning';
   let emoji = '☀️';
+
+  // Use first name if available
+  const name = profile?.full_name?.split(' ')[0] || profile?.username || 'Grower';
 
   if (hour >= 12 && hour < 17) {
     greeting = 'Good Afternoon';
@@ -38,7 +41,7 @@ const GreetingCard = ({ onNewHabit }: GreetingCardProps) => {
       <div className="flex justify-between items-start">
         <div>
           <h1 className="text-base font-semibold text-foreground mb-0.5">
-            Happy {dayName} <span className="inline-block animate-pulse">{emoji}</span>
+            {greeting}, {name} <span className="inline-block animate-pulse">{emoji}</span>
           </h1>
           <p className="text-[10px] text-muted-foreground mb-2">
             {format(now, 'd MMM yyyy, h:mm a')}

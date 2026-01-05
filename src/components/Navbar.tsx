@@ -1,53 +1,46 @@
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
-import { LogOut, LogIn } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Home, BarChart2, User, List } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const Navbar = () => {
-    const { user, signOut } = useAuth();
-    const navigate = useNavigate();
+    const location = useLocation();
 
-    const handleSignOut = async () => {
-        await signOut();
-        navigate("/auth");
-    };
+    const navItems = [
+        { name: "Home", path: "/", icon: Home },
+        { name: "Habits", path: "/habits", icon: List },
+        { name: "Analyze", path: "/analytics", icon: BarChart2 },
+        { name: "Profile", path: "/settings", icon: User },
+    ];
 
     return (
-        <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className="container flex h-14 max-w-screen-2xl items-center justify-between">
-                <div className="mr-4 flex">
-                    <Link to="/" className="mr-6 flex items-center space-x-2">
-                        <span className="hidden font-bold sm:inline-block">
-                            GrowTrack
-                        </span>
-                    </Link>
-                    <div className="hidden md:flex gap-6 items-center">
-                        <Link to="/" className="text-sm font-medium transition-colors hover:text-primary">Dashboard</Link>
-                        <Link to="/expenses" className="text-sm font-medium transition-colors hover:text-primary">Expenses</Link>
-                        <Link to="/goals" className="text-sm font-medium transition-colors hover:text-primary">Goals</Link>
-                        <Link to="/settings" className="text-sm font-medium transition-colors hover:text-primary">Settings</Link>
-                    </div>
-                </div>
-                <div className="flex flex-1 items-center justify-end space-x-2">
-                    {user ? (
-                        <button
-                            onClick={handleSignOut}
-                            className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2"
-                        >
-                            <LogOut className="mr-2 h-4 w-4" />
-                            Sign Out
-                        </button>
-                    ) : (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+            <nav className="flex items-center gap-2 p-2 rounded-full bg-blue-600 shadow-xl border border-white/10">
+                {navItems.map((item) => {
+                    const isActive = location.pathname === item.path;
+                    const Icon = item.icon;
+
+                    return (
                         <Link
-                            to="/auth"
-                            className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2"
+                            key={item.path}
+                            to={item.path}
+                            className={cn(
+                                "flex items-center justify-center p-2 rounded-full transition-all duration-300 ease-in-out",
+                                isActive
+                                    ? "bg-white text-blue-600 px-4"
+                                    : "text-white/80 hover:bg-white/10 px-2"
+                            )}
                         >
-                            <LogIn className="mr-2 h-4 w-4" />
-                            Login
+                            <Icon className={cn("w-5 h-5", isActive && "mr-2")} />
+                            {isActive && (
+                                <span className="text-sm font-semibold whitespace-nowrap animate-in fade-in slide-in-from-right-2 duration-200">
+                                    {item.name}
+                                </span>
+                            )}
                         </Link>
-                    )}
-                </div>
-            </div>
-        </nav>
+                    );
+                })}
+            </nav>
+        </div>
     );
 };
 

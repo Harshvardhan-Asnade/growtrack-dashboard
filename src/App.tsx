@@ -8,6 +8,8 @@ import Auth from "./pages/Auth";
 import Expenses from "./pages/Expenses";
 import Goals from "./pages/Goals";
 import Settings from "./pages/Settings";
+import Analytics from "./pages/Analytics";
+import Habits from "./pages/Habits";
 import NotFound from "./pages/NotFound";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
@@ -54,6 +56,22 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Settings />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/analytics"
+              element={
+                <ProtectedRoute>
+                  <Analytics />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/habits"
+              element={
+                <ProtectedRoute>
+                  <Habits />
                 </ProtectedRoute>
               }
             />

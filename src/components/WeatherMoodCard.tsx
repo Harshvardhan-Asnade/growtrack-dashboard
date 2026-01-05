@@ -1,15 +1,22 @@
 import { motion } from 'framer-motion';
-import { Footprints, MapPin, Clock, Flame } from 'lucide-react';
+import { CheckCircle2, Circle, TrendingUp } from 'lucide-react';
+import { useHabits } from '@/hooks/useHabits';
+import { calculateScore } from '@/lib/habitData';
 
 const WeatherMoodCard = () => {
-  // Walking activity data
-  const walking = {
-    steps: 6542,
-    distance: '4.2 km',
-    duration: '52 min',
-    calories: 285,
-    message: 'Great progress today! 🚶',
-  };
+  const { habits } = useHabits();
+
+  // Calculate daily stats
+  const total = habits.length;
+  const completed = habits.filter(h => h.status === 'done').length;
+  const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+  // Message logic
+  let message = "Let's get started! 🚀";
+  if (percentage > 0) message = "Good start! Keep going. 🌱";
+  if (percentage >= 50) message = "Halfway there! You got this. 🔥";
+  if (percentage >= 80) message = "Almost done! Finish strong. 💪";
+  if (percentage === 100 && total > 0) message = "All done! Amazing work. 🎉";
 
   return (
     <motion.div
@@ -24,32 +31,28 @@ const WeatherMoodCard = () => {
       <div className="relative">
         <div className="flex items-start justify-between mb-3">
           <div>
-            <p className="text-xs text-muted-foreground mb-1">Walking Details</p>
+            <p className="text-xs text-muted-foreground mb-1">Daily Progress</p>
             <div className="flex items-center gap-2">
-              <Footprints className="w-8 h-8 text-emerald-500" />
-              <span className="text-3xl font-bold text-foreground">{walking.steps.toLocaleString()}</span>
+              <CheckCircle2 className="w-8 h-8 text-emerald-500" />
+              <span className="text-3xl font-bold text-foreground">{percentage}%</span>
             </div>
           </div>
-          <span className="text-4xl">🚶</span>
+          {percentage === 100 ? <span className="text-4xl">🌟</span> : <span className="text-4xl">📈</span>}
         </div>
 
         <div className="flex items-center gap-4 mb-3">
           <div className="flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground">{walking.distance}</span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="text-xs text-muted-foreground">{completed} Done</span>
           </div>
           <div className="flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground">{walking.duration}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Flame className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground">{walking.calories} cal</span>
+            <Circle className="w-3.5 h-3.5 text-muted-foreground" />
+            <span className="text-xs text-muted-foreground">{total - completed} Left</span>
           </div>
         </div>
 
-        <p className="text-xs font-medium text-foreground bg-white/60 rounded-lg px-2.5 py-1.5">
-          {walking.message}
+        <p className="text-xs font-medium text-foreground bg-white/60 rounded-lg px-2.5 py-1.5 inline-block">
+          {message}
         </p>
       </div>
     </motion.div>

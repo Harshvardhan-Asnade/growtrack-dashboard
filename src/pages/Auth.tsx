@@ -52,7 +52,7 @@ const Auth = () => {
                             Welcome Back
                         </h1>
                         <p className="text-muted-foreground text-sm lg:text-base leading-relaxed">
-                            Sign in to GrowTrack to manage your expenses, set goals, and track your financial growth all in one place.
+                            Sign in to GrowTrack to manage your habits, set goals, and track your progress all in one place.
                         </p>
                     </div>
                 </div>

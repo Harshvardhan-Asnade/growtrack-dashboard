@@ -24,7 +24,6 @@ import AchievementsCard from '@/components/AchievementsCard';
 import { subDays, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, format, startOfMonth, endOfMonth, startOfYear, isAfter } from 'date-fns';
 
 import CreateHabitModal from '@/components/CreateHabitModal';
-import FinancialSummaryCard from '@/components/FinancialSummaryCard';
 
 const Index = () => {
   const { habits, logs, toggleHabit, seedHabits, isLoading, hasHabits, deleteHabit } = useHabits();
@@ -307,7 +306,7 @@ const Index = () => {
           {/* Row 1: Daily Overview & Actions */}
           <div className="col-span-3 space-y-3">
             <GreetingCard onNewHabit={() => setIsCreateModalOpen(true)} />
-            <FinancialSummaryCard />
+
             <AnalyticsCard score={score} streak={bestStreak} />
             <LevelCard stats={levelStats} />
           </div>

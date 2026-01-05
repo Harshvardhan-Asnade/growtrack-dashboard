@@ -58,7 +58,7 @@ export default function Goals() {
     };
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500">
+        <div className="container py-6 space-y-8 animate-in fade-in duration-500">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>

@@ -264,84 +264,132 @@ const Index = () => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* 1. Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <GreetingCard onNewHabit={() => setIsCreateModalOpen(true)} />
-        <div className="flex gap-2">
-          <button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="hidden md:flex items-center gap-2 btn-primary"
-          >
-            <span>+ New Habit</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 2. Key Metrics Row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <AnalyticsCard score={score} streak={bestStreak} />
-        <LevelCard stats={levelStats} />
-        <FinancialSummaryCard />
-        <WeatherMoodCard />
-      </div>
-
-      {/* 3. Main Content Grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-
-        {/* Left Column: Habits & Daily Actions */}
-        <div className="xl:col-span-2 space-y-6">
-          {/* Today's Habits */}
+    <div className="min-h-screen bg-background">
+      <div className="max-w-7xl mx-auto px-4 py-6">
+        {/* Mobile Layout */}
+        <div className="xl:hidden space-y-4">
+          <GreetingCard onNewHabit={() => setIsCreateModalOpen(true)} />
+          <LevelCard stats={levelStats} />
           {hasHabits ? (
             <TodayTodos habits={habits} onToggle={(id) => {
               const habit = habits.find(h => h.id === id);
               if (habit) handleToggle(id, habit.status);
             }} onDelete={deleteHabit} />
           ) : (
-            <div className="flex flex-col items-center justify-center p-8 border border-dashed rounded-2xl bg-card/50 text-muted-foreground">
-              <p className="mb-4">No habits being tracked yet.</p>
-              <div className="flex gap-3">
-                <button onClick={() => seedHabits()} className="px-4 py-2 bg-secondary rounded-lg text-sm font-medium hover:bg-secondary/80">
-                  Load Examples
-                </button>
-                <button onClick={() => setIsCreateModalOpen(true)} className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90">
-                  Create First Habit
-                </button>
-              </div>
-            </div>
+            <button onClick={() => seedHabits()} className="w-full btn-primary py-3">
+              Start Tracking Habits
+            </button>
           )}
-
-          {/* Weekly Summary */}
+          <AnalyticsCard score={score} streak={bestStreak} />
           <WeekSummaryCard {...weekSummary} />
-
-          {/* Charts & Trends */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <MonthlyProgressCard stats={monthlyStats} breakdown={habitBreakdown} weeklyTrend={weeklyTrend} />
-            <HabitBarsChart habits={habits} logs={logs} />
-          </div>
-
-          {/* Heatmap */}
-          <YearlyHeatmapCard data={heatmapData} />
-        </div>
-
-        {/* Right Column: Secondary Widgets */}
-        <div className="space-y-4">
           <CalendarCard completedDays={completedDays} partialDays={partialDays} />
-          <StreakCard habits={habits} />
+          <MonthlyProgressCard stats={monthlyStats} breakdown={habitBreakdown} weeklyTrend={weeklyTrend} />
+          <YearlyHeatmapCard data={heatmapData} />
           <AchievementsCard />
-
+          <HabitBarsChart habits={habits} logs={logs} />
+          <WeatherMoodCard />
+          <StreakCard habits={habits} />
+          <CommunityCard />
+          <EventsCard />
           <div className="grid grid-cols-2 gap-4">
             <WrappedCard />
             <IntegrationsCard />
           </div>
-
-          <CommunityCard />
-          <EventsCard />
           <MobileAppCard />
           <QuoteCard />
         </div>
-      </div>
 
+        {/* Desktop Bento Grid */}
+        <div className="hidden xl:grid grid-cols-12 gap-4 auto-rows-min">
+          {/* Row 1: Daily Overview & Actions */}
+          <div className="col-span-3 space-y-3">
+            <GreetingCard onNewHabit={() => setIsCreateModalOpen(true)} />
+            <FinancialSummaryCard />
+            <AnalyticsCard score={score} streak={bestStreak} />
+            <LevelCard stats={levelStats} />
+          </div>
+
+          <div className="col-span-3">
+            {hasHabits ? (
+              <TodayTodos habits={habits} onToggle={(id) => {
+                const habit = habits.find(h => h.id === id);
+                if (habit) handleToggle(id, habit.status);
+              }} onDelete={deleteHabit} />
+            ) : (
+              <div className="flex flex-col items-center justify-center p-6 border rounded-xl bg-card text-card-foreground shadow-sm">
+                <p className="mb-4 text-sm text-muted-foreground">No habits found.</p>
+                <div className="flex gap-2">
+                  <button onClick={() => seedHabits()} className="btn-primary px-4 py-2 text-xs">
+                    Seed Default
+                  </button>
+                  <button onClick={() => setIsCreateModalOpen(true)} className="btn-outline px-4 py-2 text-xs">
+                    Create Custom
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="col-span-3">
+            <MonthlyProgressCard stats={monthlyStats} breakdown={habitBreakdown} weeklyTrend={weeklyTrend} />
+          </div>
+
+          <div className="col-span-3">
+            <CalendarCard completedDays={completedDays} partialDays={partialDays} />
+          </div>
+
+          {/* Row 2: Progress & Social */}
+          <div className="col-span-2 space-y-3">
+            <WeatherMoodCard />
+            <IntegrationsCard />
+          </div>
+
+          <div className="col-span-4">
+            <WeekSummaryCard {...weekSummary} />
+          </div>
+
+          <div className="col-span-3">
+            <StreakCard habits={habits} />
+          </div>
+
+          <div className="col-span-3">
+            <CommunityCard />
+          </div>
+
+          {/* Row 3: Achievements & Goals */}
+          <div className="col-span-6">
+            <AchievementsCard />
+          </div>
+
+          <div className="col-span-6">
+            <WrappedCard />
+          </div>
+
+          {/* Row 4: Data Visualization */}
+          <div className="col-span-12">
+            <YearlyHeatmapCard data={heatmapData} />
+          </div>
+
+          {/* Row 5: Habit Analysis */}
+          <div className="col-span-12">
+            <HabitBarsChart habits={habits} logs={logs} />
+          </div>
+
+          {/* Row 6: Secondary Features */}
+          <div className="col-span-6">
+            <EventsCard />
+          </div>
+
+          <div className="col-span-6">
+            <MobileAppCard />
+          </div>
+
+          {/* Row 7: Inspirational Footer */}
+          <div className="col-span-12">
+            <QuoteCard />
+          </div>
+        </div>
+      </div>
       <CreateHabitModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} />
     </div>
   );

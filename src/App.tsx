@@ -11,7 +11,7 @@ import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
-import Layout from "./components/Layout";
+import Navbar from "./components/Navbar";
 
 const queryClient = new QueryClient();
 
@@ -22,15 +22,14 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <Navbar />
           <Routes>
             <Route path="/auth" element={<Auth />} />
             <Route
               path="/"
               element={
                 <ProtectedRoute>
-                  <Layout>
-                    <Index />
-                  </Layout>
+                  <Index />
                 </ProtectedRoute>
               }
             />
@@ -38,9 +37,7 @@ const App = () => (
               path="/expenses"
               element={
                 <ProtectedRoute>
-                  <Layout>
-                    <Expenses />
-                  </Layout>
+                  <Expenses />
                 </ProtectedRoute>
               }
             />
@@ -48,9 +45,7 @@ const App = () => (
               path="/goals"
               element={
                 <ProtectedRoute>
-                  <Layout>
-                    <Goals />
-                  </Layout>
+                  <Goals />
                 </ProtectedRoute>
               }
             />
@@ -58,9 +53,7 @@ const App = () => (
               path="/settings"
               element={
                 <ProtectedRoute>
-                  <Layout>
-                    <Settings />
-                  </Layout>
+                  <Settings />
                 </ProtectedRoute>
               }
             />

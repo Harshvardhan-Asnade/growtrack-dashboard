@@ -6,50 +6,51 @@
 
 @layer base {
   :root {
-    --background: 40 30% 97%;
-    --foreground: 20 20% 15%;
+    /* Base Colors - Clean, soft oatmeal background */
+    --background: 40 20% 98%;
+    --foreground: 20 14% 15%;
 
+    /* Cards - White with subtle warmth */
     --card: 0 0% 100%;
-    --card-foreground: 20 20% 15%;
+    --card-foreground: 20 14% 15%;
 
+    /* Popovers */
     --popover: 0 0% 100%;
-    --popover-foreground: 20 20% 15%;
+    --popover-foreground: 20 14% 15%;
 
-    --primary: 28 90% 55%;
+    /* Primary - Vibrant Orange/Amber */
+    --primary: 28 95% 55%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 40 30% 94%;
-    --secondary-foreground: 20 20% 15%;
+    /* Secondary - Soft warm gray */
+    --secondary: 40 20% 95%;
+    --secondary-foreground: 20 14% 15%;
 
-    --muted: 40 20% 92%;
-    --muted-foreground: 20 10% 50%;
+    /* Muted */
+    --muted: 40 15% 94%;
+    --muted-foreground: 28 8% 50%;
 
-    --accent: 145 60% 45%;
+    /* Accent - For active states */
+    --accent: 28 95% 55%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 72% 55%;
-    --destructive-foreground: 0 0% 100%;
+    /* Destructive */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
 
-    --success: 145 60% 45%;
+    /* Semantic */
+    --success: 150 70% 40%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 45 95% 55%;
-    --warning-foreground: 20 20% 15%;
+    --warning: 45 95% 50%;
+    --warning-foreground: 20 14% 15%;
 
-    --border: 40 20% 90%;
-    --input: 40 20% 90%;
-    --ring: 28 90% 55%;
+    /* Borders & Inputs */
+    --border: 40 12% 90%;
+    --input: 40 12% 90%;
+    --ring: 28 95% 55%;
 
     --radius: 1rem;
-
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 20 20% 15%;
-    --sidebar-primary: 28 90% 55%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 40 30% 94%;
-    --sidebar-accent-foreground: 20 20% 15%;
-    --sidebar-border: 40 20% 90%;
-    --sidebar-ring: 28 90% 55%;
   }
 }
 

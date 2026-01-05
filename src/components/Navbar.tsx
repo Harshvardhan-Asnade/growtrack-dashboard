@@ -20,6 +20,12 @@ const Navbar = () => {
                             GrowTrack
                         </span>
                     </Link>
+                    <div className="hidden md:flex gap-6 items-center">
+                        <Link to="/" className="text-sm font-medium transition-colors hover:text-primary">Dashboard</Link>
+                        <Link to="/expenses" className="text-sm font-medium transition-colors hover:text-primary">Expenses</Link>
+                        <Link to="/goals" className="text-sm font-medium transition-colors hover:text-primary">Goals</Link>
+                        <Link to="/settings" className="text-sm font-medium transition-colors hover:text-primary">Settings</Link>
+                    </div>
                 </div>
                 <div className="flex flex-1 items-center justify-end space-x-2">
                     {user ? (

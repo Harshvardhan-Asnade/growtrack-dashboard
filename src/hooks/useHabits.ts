@@ -110,11 +110,11 @@ export const useHabits = () => {
 
     // Toggle Habit Mutation
     const toggleHabitMutation = useMutation({
-        mutationFn: async ({ id, currentStatus, answers }: { id: string; currentStatus: HabitStatus; answers?: Record<string, string | number> }) => {
+        mutationFn: async ({ id, currentStatus, date, answers }: { id: string; currentStatus: HabitStatus; date?: string; answers?: Record<string, string | number> }) => {
             if (!user) throw new Error("No user");
 
             const nextStatus = currentStatus === 'done' ? 'pending' : 'done';
-            const today = new Date().toISOString().split("T")[0];
+            const logDate = date || new Date().toISOString().split("T")[0];
 
             // Upsert log
             const { error } = await supabase
@@ -123,7 +123,7 @@ export const useHabits = () => {
                     {
                         user_id: user.id,
                         habit_id: id,
-                        date: today,
+                        date: logDate,
                         status: nextStatus,
                         answers: answers || {}
                     },
@@ -283,7 +283,7 @@ export const useHabits = () => {
         logs: logs || [],
         isLoading,
         error,
-        toggleHabit: (id: string, currentStatus: HabitStatus, answers?: Record<string, string | number>) => toggleHabitMutation.mutate({ id, currentStatus, answers }),
+        toggleHabit: (id: string, currentStatus: HabitStatus, date?: string, answers?: Record<string, string | number>) => toggleHabitMutation.mutate({ id, currentStatus, date, answers }),
         seedHabits: () => seedHabitsMutation.mutate(),
         createHabit: (name: string, icon: string, questionsEnabled?: boolean, questions?: Question[]) => createHabitMutation.mutate({ name, icon, questionsEnabled, questions }),
         updateHabit: (id: string, name: string, icon: string, questionsEnabled?: boolean, questions?: Question[]) => updateHabitMutation.mutate({ id, name, icon, questionsEnabled, questions }),

@@ -8,6 +8,7 @@ import HabitCompletionModal from '@/components/HabitCompletionModal';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import CalendarCard from '@/components/CalendarCard';
+import EditDailyHabitsModal from '@/components/EditDailyHabitsModal';
 import { format } from 'date-fns';
 
 const Habits = () => {
@@ -15,6 +16,8 @@ const Habits = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isCompletionModalOpen, setIsCompletionModalOpen] = useState(false);
     const [selectedHabitForCompletion, setSelectedHabitForCompletion] = useState<AppHabit | null>(null);
+
+    const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
     // Calculate daily scores for calendar visualization
     const dailyScores = useMemo(() => {
@@ -81,14 +84,16 @@ const Habits = () => {
                     onDelete={deleteHabit}
                 />
 
-                {/* Placeholder for "Edit Past Data" - Using Calendar for now */}
+                {/* History Calendar */}
                 <div className="mt-8">
                     <h2 className="text-xl font-semibold mb-4">History</h2>
-                    {/* Note: This CalendarCard is read-only in its current component implementation. 
-                 Future task: Make it interactive to select a date and edit that day's data. */}
-                    <CalendarCard completedDays={completedDays} partialDays={partialDays} />
+                    <CalendarCard
+                        completedDays={completedDays}
+                        partialDays={partialDays}
+                        onDateClick={(date) => setSelectedDate(date)}
+                    />
                     <p className="text-sm text-muted-foreground mt-2 text-center">
-                        * Click on a date to edit past activity (Coming Soon)
+                        * Click on a date to edit past activity
                     </p>
                 </div>
 
@@ -98,7 +103,15 @@ const Habits = () => {
                 isOpen={isCompletionModalOpen}
                 onClose={() => setIsCompletionModalOpen(false)}
                 habit={selectedHabitForCompletion}
-                onComplete={(id, answers) => toggleHabit(id, 'pending', answers)}
+                onComplete={(id, answers) => toggleHabit(id, 'pending', undefined, answers)}
+            />
+            <EditDailyHabitsModal
+                isOpen={!!selectedDate}
+                onClose={() => setSelectedDate(null)}
+                date={selectedDate}
+                habits={habits}
+                logs={logs}
+                onToggleHabit={toggleHabit}
             />
         </div>
     );

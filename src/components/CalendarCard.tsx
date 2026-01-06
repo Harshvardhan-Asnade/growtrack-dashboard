@@ -6,34 +6,41 @@ import { useState } from 'react';
 interface CalendarCardProps {
   completedDays: Date[];
   partialDays: Date[];
+  onDateClick?: (date: Date) => void;
 }
 
-const CalendarCard = ({ completedDays, partialDays }: CalendarCardProps) => {
+const CalendarCard = ({ completedDays, partialDays, onDateClick }: CalendarCardProps) => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  
+
   const monthStart = startOfMonth(currentMonth);
   const daysInMonth = getDaysInMonth(currentMonth);
   const startDayOfWeek = getDay(monthStart);
 
   const calendarDays: (number | null)[] = [];
-  
+
   for (let i = 0; i < startDayOfWeek; i++) {
     calendarDays.push(null);
   }
-  
+
   for (let day = 1; day <= daysInMonth; day++) {
     calendarDays.push(day);
   }
 
   const getDayClass = (day: number | null) => {
     if (!day) return '';
-    
+
     const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
-    
-    if (isToday(date)) return 'calendar-day-active';
-    if (completedDays.some(d => isSameDay(d, date))) return 'calendar-day-done';
-    if (partialDays.some(d => isSameDay(d, date))) return 'calendar-day-partial';
-    return 'calendar-day-empty';
+
+    let classes = '';
+    if (isToday(date)) classes = 'calendar-day-active';
+    else if (completedDays.some(d => isSameDay(d, date))) classes = 'calendar-day-done';
+    else if (partialDays.some(d => isSameDay(d, date))) classes = 'calendar-day-partial';
+    else classes = 'calendar-day-empty';
+
+    if (onDateClick) {
+      classes += ' cursor-pointer hover:opacity-80';
+    }
+    return classes;
   };
 
   const weekDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -41,8 +48,14 @@ const CalendarCard = ({ completedDays, partialDays }: CalendarCardProps) => {
   // Calculate improvement (mock data)
   const improvement = '+3.2%';
 
+  const handleDayClick = (day: number | null) => {
+    if (!day || !onDateClick) return;
+    const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
+    onDateClick(date);
+  };
+
   return (
-    <motion.div 
+    <motion.div
       className="bento-card"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -54,13 +67,13 @@ const CalendarCard = ({ completedDays, partialDays }: CalendarCardProps) => {
           {format(currentMonth, 'MMMM, yyyy')}
         </h3>
         <div className="flex items-center gap-1">
-          <button 
+          <button
             onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
             className="p-1.5 rounded-lg hover:bg-secondary transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <button 
+          <button
             onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
             className="p-1.5 rounded-full bg-primary text-primary-foreground"
           >
@@ -87,6 +100,7 @@ const CalendarCard = ({ completedDays, partialDays }: CalendarCardProps) => {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: index * 0.01 }}
+            onClick={() => handleDayClick(day)}
           >
             {day ? (
               <div className={getDayClass(day)}>

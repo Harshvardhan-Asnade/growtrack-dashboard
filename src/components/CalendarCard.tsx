@@ -45,8 +45,29 @@ const CalendarCard = ({ completedDays, partialDays, onDateClick }: CalendarCardP
 
   const weekDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-  // Calculate improvement (mock data)
-  const improvement = '+3.2%';
+  // Calculate improvement
+  const improvement = (() => {
+    // Current Month Rate
+    const completedCount = completedDays.filter(d => d.getMonth() === currentMonth.getMonth() && d.getFullYear() === currentMonth.getFullYear()).length;
+    // We need total passed days in month to calculate rate properly or just compare absolute counts?
+    // Let's compare average completion vs last month.
+    // Simplify: Compare "Completed Days" count vs Last Month's Completed Days count (for same day of month?)
+    // Actually, let's just use a simple metric: (This Month Rate - Last Month Rate)
+
+    // Since we only passed 'completedDays' as a list, we can filter them.
+    const lastMonth = subMonths(currentMonth, 1);
+    const lastMonthCompleted = completedDays.filter(d => d.getMonth() === lastMonth.getMonth() && d.getFullYear() === lastMonth.getFullYear()).length;
+
+    const diff = completedCount - lastMonthCompleted;
+    const sign = diff >= 0 ? '+' : '';
+    const percentDiff = lastMonthCompleted > 0 ? Math.round((diff / lastMonthCompleted) * 100) : 100;
+
+    // If no data for last month, maybe show just "X completed"
+    if (lastMonthCompleted === 0 && completedCount === 0) return "0%";
+    if (lastMonthCompleted === 0) return `${completedCount} days`;
+
+    return `${sign}${percentDiff}%`;
+  })();
 
   const handleDayClick = (day: number | null) => {
     if (!day || !onDateClick) return;

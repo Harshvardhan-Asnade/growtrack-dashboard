@@ -1,81 +1,15 @@
 import { motion } from 'framer-motion';
-import { Trophy, Star, Flame, Target, Zap, Crown, Sparkles, Medal } from 'lucide-react';
-
-interface Badge {
-  id: string;
-  name: string;
-  description: string;
-  icon: React.ReactNode;
-  unlocked: boolean;
-  unlockedAt?: string;
-  progress?: number;
-  maxProgress?: number;
-  rarity: 'common' | 'rare' | 'epic' | 'legendary';
-}
+import { Trophy, Sparkles } from 'lucide-react';
+import { useHabits } from '@/hooks/useHabits';
+import { useAchievements, Badge } from '@/hooks/useAchievements';
 
 const AchievementsCard = () => {
-  const badges: Badge[] = [
-    {
-      id: '1',
-      name: '7-Day Streak',
-      description: 'Complete habits for 7 days straight',
-      icon: <Flame className="w-5 h-5" />,
-      unlocked: true,
-      unlockedAt: 'Dec 15',
-      rarity: 'common'
-    },
-    {
-      id: '2',
-      name: 'Perfect Week',
-      description: 'Achieve 100% completion for a week',
-      icon: <Star className="w-5 h-5" />,
-      unlocked: true,
-      unlockedAt: 'Dec 20',
-      rarity: 'rare'
-    },
-    {
-      id: '3',
-      name: '30-Day Warrior',
-      description: 'Maintain streak for 30 days',
-      icon: <Target className="w-5 h-5" />,
-      unlocked: true,
-      unlockedAt: 'Dec 28',
-      rarity: 'epic'
-    },
-    {
-      id: '4',
-      name: 'Early Bird',
-      description: 'Complete morning habits before 7 AM',
-      icon: <Zap className="w-5 h-5" />,
-      unlocked: false,
-      progress: 12,
-      maxProgress: 20,
-      rarity: 'rare'
-    },
-    {
-      id: '5',
-      name: 'Habit Master',
-      description: 'Track 10 habits simultaneously',
-      icon: <Crown className="w-5 h-5" />,
-      unlocked: false,
-      progress: 7,
-      maxProgress: 10,
-      rarity: 'legendary'
-    },
-    {
-      id: '6',
-      name: 'Consistency King',
-      description: 'Achieve 90%+ monthly average',
-      icon: <Medal className="w-5 h-5" />,
-      unlocked: true,
-      unlockedAt: 'Dec 31',
-      rarity: 'epic'
-    },
-  ];
+  const { habits, logs } = useHabits();
+  const badges = useAchievements(habits, logs);
 
   const getRarityStyles = (rarity: Badge['rarity'], unlocked: boolean) => {
     if (!unlocked) return 'bg-muted/50 text-muted-foreground border-border';
-    
+
     switch (rarity) {
       case 'legendary':
         return 'bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-amber-500 border-amber-500/50 shadow-amber-500/20';
@@ -106,7 +40,7 @@ const AchievementsCard = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="bg-card rounded-2xl p-4 border border-border shadow-sm"
+      className="bg-card rounded-2xl p-4 border border-border shadow-sm h-full"
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
@@ -123,13 +57,19 @@ const AchievementsCard = () => {
       <div className="mb-4">
         <p className="text-xs text-muted-foreground mb-2 font-medium">Unlocked</p>
         <div className="grid grid-cols-3 gap-2">
+          {unlockedBadges.length === 0 && (
+            <div className="col-span-3 text-center py-4 text-xs text-muted-foreground italic">
+              Keep going to unlock badges!
+            </div>
+          )}
           {unlockedBadges.map((badge, index) => (
             <motion.div
               key={badge.id}
               initial={{ scale: 0, rotate: -10 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ delay: index * 0.1, type: 'spring' }}
-              className={`relative p-3 rounded-xl border ${getRarityStyles(badge.rarity, true)} shadow-lg cursor-pointer hover:scale-105 transition-transform`}
+              className={`relative p-3 rounded-xl border ${getRarityStyles(badge.rarity, true)} shadow-lg cursor-pointer hover:scale-105 transition-transform group`}
+              title={badge.description}
             >
               <div className="flex flex-col items-center text-center">
                 <div className="mb-1">{badge.icon}</div>
@@ -158,17 +98,26 @@ const AchievementsCard = () => {
                   <p className="text-xs font-medium text-foreground truncate">{badge.name}</p>
                   <span className={`text-[10px] capitalize ${getRarityLabel(badge.rarity)}`}>{badge.rarity}</span>
                 </div>
-                <div className="mt-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${(badge.progress! / badge.maxProgress!) * 100}%` }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className="h-full bg-primary rounded-full"
-                  />
-                </div>
-                <p className="text-[10px] text-muted-foreground mt-0.5">
-                  {badge.progress}/{badge.maxProgress} completed
-                </p>
+                {badge.maxProgress && (
+                  <div className="mt-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${(Math.min(badge.progress || 0, badge.maxProgress) / badge.maxProgress) * 100}%` }}
+                      transition={{ duration: 0.5, delay: 0.2 }}
+                      className="h-full bg-primary rounded-full"
+                    />
+                  </div>
+                )}
+                {badge.maxProgress ? (
+                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                    {badge.progress}/{badge.maxProgress}
+                  </p>
+                ) : (
+                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                    Locked
+                  </p>
+                )}
+
               </div>
             </div>
           ))}

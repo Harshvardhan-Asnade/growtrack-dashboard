@@ -107,27 +107,97 @@ const Habits = () => {
 
             </div>
             <CreateHabitModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} />
-            <HabitCompletionModal
-                isOpen={isCompletionModalOpen}
-                onClose={() => setIsCompletionModalOpen(false)}
-                habit={selectedHabitForCompletion}
-                onComplete={(id, answers) => toggleHabit(id, 'pending', undefined, answers)}
-            />
-            <EditDailyHabitsModal
-                isOpen={!!selectedDate}
-                onClose={() => setSelectedDate(null)}
-                date={selectedDate}
-                habits={habits}
-                logs={logs}
-                onToggleHabit={toggleHabit}
-            />
-            <EditHabitModal
-                isOpen={isEditModalOpen}
-                onClose={() => setIsEditModalOpen(false)}
-                habit={selectedHabitForEdit}
-            />
-        </div>
-    );
+    const handleDailyToggle = (id: string, currentStatus: any, dateStr: string) => {
+        const habit = habits.find(h => h.id === id);
+            if (!habit) return;
+
+            // If specific date is selected and questions enabled, use completion modal
+            if (habit.questions_enabled && currentStatus !== 'done') {
+                setSelectedHabitForCompletion(habit);
+            // Ensure selectedDate is set correctly if it came from the modal string (though it should be sync with state)
+            // But specific dateStr might be useful if we ever allow editing non-selected dates directly.
+            // For now, rely on selectedDate state which drives the modal.
+            setIsCompletionModalOpen(true);
+        } else {
+                toggleHabit(id, currentStatus, dateStr);
+        }
+    };
+
+            return (
+            <div className="min-h-screen bg-background pb-20">
+                <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <h1 className="text-3xl font-bold tracking-tight">Habits</h1>
+                            <p className="text-muted-foreground">Manage your habits and view history.</p>
+                        </div>
+                        <Button onClick={() => setIsCreateModalOpen(true)} className="gap-2">
+                            <Plus className="w-4 h-4" /> New Habit
+                        </Button>
+                    </div>
+
+                    {/* Active Habits List */}
+                    <TodayTodos
+                        habits={habits}
+                        onToggle={(id) => {
+                            const habit = habits.find(h => h.id === id);
+                            if (!habit) return;
+
+                            if (habit.questions_enabled && habit.status !== 'done') {
+                                setSelectedHabitForCompletion(habit);
+                                setIsCompletionModalOpen(true);
+                            } else {
+                                toggleHabit(id, habit.status);
+                            }
+                        }}
+                        onDelete={deleteHabit}
+                        onEdit={(habit) => {
+                            setSelectedHabitForEdit(habit);
+                            setIsEditModalOpen(true);
+                        }}
+                    />
+
+                    {/* History Calendar */}
+                    <div className="mt-8">
+                        <h2 className="text-xl font-semibold mb-4">History</h2>
+                        <CalendarCard
+                            completedDays={completedDays}
+                            partialDays={partialDays}
+                            onDateClick={(date) => setSelectedDate(date)}
+                        />
+                        <p className="text-sm text-muted-foreground mt-2 text-center">
+                            * Click on a date to edit past activity
+                        </p>
+                    </div>
+
+                </div>
+                <CreateHabitModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} />
+                <HabitCompletionModal
+                    isOpen={isCompletionModalOpen}
+                    onClose={() => setIsCompletionModalOpen(false)}
+                    habit={selectedHabitForCompletion}
+                    onComplete={(id, answers) => {
+                        // Use selectedDate for the log if it exists (editing past), otherwise default to undefined (today)
+                        // Note: toggleHabit (hook) handles date logic: if passed, uses it.
+                        const dateStr = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : undefined;
+                        toggleHabit(id, 'pending', dateStr, answers);
+                    }}
+                />
+                <EditDailyHabitsModal
+                    isOpen={!!selectedDate}
+                    onClose={() => setSelectedDate(null)}
+                    date={selectedDate}
+                    habits={habits}
+                    logs={logs}
+                    onToggleHabit={handleDailyToggle}
+                />
+                <EditHabitModal
+                    isOpen={isEditModalOpen}
+                    onClose={() => setIsEditModalOpen(false)}
+                    habit={selectedHabitForEdit}
+                />
+            </div>
+            );
 };
 
-export default Habits;
+            export default Habits;

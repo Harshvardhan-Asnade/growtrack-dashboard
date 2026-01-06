@@ -4,6 +4,7 @@ import { useHabits } from '@/hooks/useHabits';
 import { AppHabit, HabitStatus, HabitLog } from '@/types';
 import TodayTodos from '@/components/TodayTodos';
 import CreateHabitModal from '@/components/CreateHabitModal';
+import EditHabitModal from '@/components/EditHabitModal';
 import HabitCompletionModal from '@/components/HabitCompletionModal';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
@@ -18,6 +19,9 @@ const Habits = () => {
     const [selectedHabitForCompletion, setSelectedHabitForCompletion] = useState<AppHabit | null>(null);
 
     const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [selectedHabitForEdit, setSelectedHabitForEdit] = useState<AppHabit | null>(null);
 
     // Calculate daily scores for calendar visualization
     const dailyScores = useMemo(() => {
@@ -82,6 +86,10 @@ const Habits = () => {
                         }
                     }}
                     onDelete={deleteHabit}
+                    onEdit={(habit) => {
+                        setSelectedHabitForEdit(habit);
+                        setIsEditModalOpen(true);
+                    }}
                 />
 
                 {/* History Calendar */}
@@ -112,6 +120,11 @@ const Habits = () => {
                 habits={habits}
                 logs={logs}
                 onToggleHabit={toggleHabit}
+            />
+            <EditHabitModal
+                isOpen={isEditModalOpen}
+                onClose={() => setIsEditModalOpen(false)}
+                habit={selectedHabitForEdit}
             />
         </div>
     );
